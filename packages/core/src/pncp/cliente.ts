@@ -124,7 +124,7 @@ export class ClientePncp {
     this.pausaMs = op.pausaMs ?? 300;
     this.tentativas = op.tentativas ?? 5;
     this.esperaInicialMs = op.esperaInicialMs ?? 2000;
-    this.tamanhoPagina = op.tamanhoPagina ?? 500;
+    this.tamanhoPagina = op.tamanhoPagina ?? 50;
     this.timeoutMs = op.timeoutMs ?? 60_000;
     this.hostsDownload = op.hostsDownload ?? ["pncp.gov.br"];
     this.log = op.log ?? (() => {});
@@ -176,7 +176,8 @@ export class ClientePncp {
    * entra em `falhas` e a coleta segue para a próxima; um registro fora do schema entra em
    * `invalidos`.
    *
-   * Se a API recusar o tamanho de página (HTTP 400 na primeira página), tenta de novo com 50.
+   * A API aceita no máximo 50 por página (confirmado em 2026-12-13: 100 e 500 dão HTTP 400). Se ela
+   * recusar um tamanho maior (HTTP 400 na primeira página), tenta de novo com 50.
    */
   async todasPaginas(caminho: string, params: Record<string, string | number>): Promise<ResultadoColeta> {
     const inicio = Date.now();
@@ -190,8 +191,10 @@ export class ClientePncp {
 
     for (let p = 1; p <= totalPaginas; p++) {
       if (p > 1) await this.dormir(this.pausaMs);
+      // O tamanho vale por requisição: outra consulta do mesmo cliente pode rebaixá-lo enquanto esta espera.
+      const tamanho = this.tamanhoPagina;
       const qs = new URLSearchParams(
-        Object.entries({ ...params, pagina: p, tamanhoPagina: this.tamanhoPagina }).map(([k, v]) => [k, String(v)]),
+        Object.entries({ ...params, pagina: p, tamanhoPagina: tamanho }).map(([k, v]) => [k, String(v)]),
       );
       const url = `${this.base}${caminho}?${qs.toString()}`;
       try {
@@ -206,8 +209,8 @@ export class ClientePncp {
         totalPaginas = pagina.totalPaginas ?? totalPaginas;
       } catch (e) {
         const err = e as Error & { status?: number | null; url?: string; tentativas?: number };
-        if (p === 1 && err.status === 400 && this.tamanhoPagina > 50) {
-          this.log(`  a API recusou tamanhoPagina=${this.tamanhoPagina}; usando 50`);
+        if (p === 1 && err.status === 400 && tamanho > 50) {
+          this.log(`  a API recusou tamanhoPagina=${tamanho}; usando 50`);
           this.tamanhoPagina = 50;
           p = 0;
           continue;

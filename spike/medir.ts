@@ -6,7 +6,7 @@
  *   --dias N             dias da janela (padrão 7)
  *   --ate AAAA-MM-DD     último dia da janela (padrão: ontem)
  *   --modalidades 4,6,8,12
- *   --tamanho-pagina N   padrão 500 (cai para 50 sozinho se a API recusar)
+ *   --tamanho-pagina N   padrão 50, o máximo da API
  *   --saida DIR          pasta dos resultados (padrão dados/spike-<data>)
  *   --entrada ARQ        reaproveita um coleta.json salvo, sem chamar o PNCP
  *   --amostra N          editais usados para medir tokens (padrão 300)
@@ -227,7 +227,7 @@ async function main() {
       dias: { type: "string", default: "7" },
       ate: { type: "string" },
       modalidades: { type: "string", default: "4,6,8,12" },
-      "tamanho-pagina": { type: "string", default: "500" },
+      "tamanho-pagina": { type: "string", default: "50" },
       saida: { type: "string" },
       entrada: { type: "string" },
       amostra: { type: "string", default: "300" },

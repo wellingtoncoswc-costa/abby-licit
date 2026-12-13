@@ -6,3 +6,4 @@ export * from "./repos/editais.js";
 export * from "./repos/analise.js";
 export { semearMunicipios } from "./seeds/municipios.js";
 export { semearExemplo } from "./seeds/exemplo.js";
+export * from "./repos/coleta.js";

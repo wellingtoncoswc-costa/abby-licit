@@ -19,7 +19,8 @@
     "format": "prettier --write .",
     "db:migrate": "npm run db:migrate -w @abby-licit/db --if-present",
     "db:seed": "npm run db:seed -w @abby-licit/db --if-present",
-    "usuario:criar": "npm run usuario:criar -w @abby-licit/api --"
+    "usuario:criar": "npm run usuario:criar -w @abby-licit/api --",
+    "coleta": "npm run coleta -w @abby-licit/worker --"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.20.0",

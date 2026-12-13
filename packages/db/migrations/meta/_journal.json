@@ -15,6 +15,13 @@
       "when": 1797189695297,
       "tag": "0001_busca_objeto",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797192848269,
+      "tag": "0002_proposta_aberta_em",
+      "breakpoints": true
     }
   ]
 }

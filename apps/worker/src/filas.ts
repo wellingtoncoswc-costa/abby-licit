@@ -1,0 +1,52 @@
+import { Queue, type ConnectionOptions, type DefaultJobOptions } from "bullmq";
+
+export const FILAS = {
+  coletaPublicadas: "coleta-publicadas",
+  coletaPropostas: "coleta-propostas",
+  triagem: "triagem",
+} as const;
+
+/** Converte REDIS_URL nas opções do BullMQ (que exige `maxRetriesPerRequest: null` nos workers). */
+export function conexaoRedis(url: string): ConnectionOptions {
+  const u = new URL(url);
+  return {
+    host: u.hostname,
+    port: Number(u.port || 6379),
+    password: u.password ? decodeURIComponent(u.password) : undefined,
+    db: u.pathname.length > 1 ? Number(u.pathname.slice(1)) : undefined,
+    maxRetriesPerRequest: null,
+  };
+}
+
+export const opcoesPadrao: DefaultJobOptions = {
+  attempts: 3,
+  backoff: { type: "exponential", delay: 60_000 },
+  removeOnComplete: { age: 7 * 86_400, count: 1000 },
+  removeOnFail: { age: 30 * 86_400 },
+};
+
+export function criarFilas(connection: ConnectionOptions) {
+  const nova = (nome: string) => new Queue(nome, { connection, defaultJobOptions: opcoesPadrao });
+  return {
+    coletaPublicadas: nova(FILAS.coletaPublicadas),
+    coletaPropostas: nova(FILAS.coletaPropostas),
+    triagem: nova(FILAS.triagem),
+  };
+}
+export type Filas = ReturnType<typeof criarFilas>;
+
+export interface JobTriagem {
+  editalId: number;
+}
+
+/** Um job por versão do edital: o mesmo conteúdo não entra duas vezes na fila (jobId não aceita ":"). */
+export async function enfileirarTriagem(filas: Pick<Filas, "triagem">, itens: { editalId: number; hash: string }[]) {
+  if (itens.length === 0) return;
+  await filas.triagem.addBulk(
+    itens.map((i) => ({
+      name: "triagem",
+      data: { editalId: i.editalId } satisfies JobTriagem,
+      opts: { jobId: `triagem-${i.editalId}-${i.hash.slice(0, 12)}` },
+    })),
+  );
+}
