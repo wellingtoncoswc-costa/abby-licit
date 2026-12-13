@@ -99,7 +99,6 @@ describe("tamanho de página", () => {
   });
 
   it("um 400 de tamanho que outra consulta já rebaixou não vira falha: refaz com 50", async () => {
-    let cli: ClientePncp;
     const tamanhos: string[] = [];
     const fn = async (url: string) => {
       const t = new URL(url).searchParams.get("tamanhoPagina")!;
@@ -110,7 +109,7 @@ describe("tamanho de página", () => {
       }
       return { status: 200, ok: true, text: async () => JSON.stringify(paginar(FIXTURE, 1, 50)) };
     };
-    cli = new ClientePncp({ fetch: fn, dormir: semDormir, tamanhoPagina: 500 });
+    const cli = new ClientePncp({ fetch: fn, dormir: semDormir, tamanhoPagina: 500 });
     const r = await cli.publicadas(new Date(), new Date(), 6);
     expect(tamanhos).toEqual(["500", "50"]);
     expect(r.falhas).toEqual([]);
