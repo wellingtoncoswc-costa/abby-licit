@@ -25,7 +25,7 @@ Se uma tarefa depender de algo que só o Wellington pode fornecer (chave de API,
 
 - Node.js 20 ou mais novo, TypeScript estrito, ESM (`"type": "module"`), npm workspaces.
 - Backend: Fastify + zod. Filas: BullMQ + Redis. Banco: PostgreSQL 16 com pgvector, acesso por Drizzle ORM, migrações versionadas em `packages/db/migrations`.
-- Front: React + Vite + TanStack Query + React Router.
+- Front: React + Vite + TanStack Query + React Router, Tailwind CSS 4, shadcn/ui (`new-york`) e lucide-react, no visual da família Abby (`docs/design/`).
 - IA: `@anthropic-ai/sdk`, saída estruturada validada com zod. Modelos por variável de ambiente (`IA_MODELO_TRIAGEM`, `IA_MODELO_LEITURA`), nunca fixos no código.
 - PDF: `pdftotext` e `pdftoppm` (poppler-utils) e `tesseract` com idioma `por`, chamados por processo filho dentro do container. Geração de documentos (fase 3): `docxtemplater`, LibreOffice headless para PDF, `pdf-lib` para juntar arquivos.
 - Testes: vitest. Lint: eslint + prettier.
@@ -56,6 +56,8 @@ docker compose -f docker-compose.dev.yml up -d   # postgres, redis, minio
 - **Nomes:** domínio em português (`edital`, `empresa`, `classificacao`), sem acento em identificadores. Mensagens de interface e de log em português do Brasil.
 - **Datas:** guardar em UTC (`timestamptz`); exibir em `America/Bahia`. A API do PNCP recebe datas como `AAAAMMDD`.
 - **Dinheiro:** `numeric(14,2)` no banco e `string` ou centavos inteiros no código; nunca `float` para somar valores.
+
+- **Visual Abby:** toda tela segue `docs/design/identidade-visual.md` e `docs/design/telas.md`: mesma logomarca da família (`docs/design/marca/`), wordmark `abby licit`, tema claro por padrão com escuro opcional (chave `abby-tema`), fonte Onest e só tokens nas telas, nunca hex fixo em componente. Não crie logo nem paleta própria.
 
 ## Fontes externas
 

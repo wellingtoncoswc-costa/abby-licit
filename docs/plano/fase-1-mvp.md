@@ -95,16 +95,17 @@ Cada tarefa tem: objetivo, contexto, passos por arquivo, testes e "pronto quando
 
 **Passos**
 
-1. `apps/web`: Vite + React + TypeScript, React Router, TanStack Query, um cliente HTTP com cookie. Biblioteca de componentes simples (por exemplo Mantine ou shadcn/ui); escolha uma e registre em `decisoes.md`.
-2. Telas: `/entrar`, `/configuracoes` com abas Empresa, CNAEs, Região, Órgãos e modalidades, Diários, Ranking, Alertas, Custo.
-3. Aba CNAEs: lista de CNAEs com tipo e, para cada um, termos de incluir e excluir editáveis como etiquetas.
-4. Aba Região: município base com busca por nome (da tabela `municipio`, T05) e raio em km; mostra quantos municípios ficam dentro do raio.
-5. Aba Ranking: os seis pesos com controle deslizante e a nota de exemplo recalculada ao vivo com um edital fictício.
-6. Layout responsivo, porque o painel vai ser aberto no celular.
+1. `apps/web`: Vite + React + TypeScript, React Router, TanStack Query, um cliente HTTP com cookie. Visual da família Abby conforme `docs/design/identidade-visual.md`: Tailwind CSS 4 com os tokens copiados para `apps/web/src/styles.css`, shadcn/ui estilo `new-york`, lucide-react, fontes Onest e JetBrains Mono, arquivos da marca em `apps/web/public/`, `useTema()` e `TEMA_BOOT`, manifest do PWA.
+2. Esqueleto de navegação de `docs/design/telas.md`: trilho lateral com `abby licit` no desktop, barra inferior no celular, tela de login da família e os estados de carregando, vazio e erro.
+3. Telas: `/entrar`, `/configuracoes` com abas Empresa, CNAEs, Região, Órgãos e modalidades, Diários, Ranking, Alertas, Custo, Aparência.
+4. Aba CNAEs: lista de CNAEs com tipo e, para cada um, termos de incluir e excluir editáveis como etiquetas.
+5. Aba Região: município base com busca por nome (da tabela `municipio`, T05) e raio em km; mostra quantos municípios ficam dentro do raio.
+6. Aba Ranking: os seis pesos com controle deslizante e a nota de exemplo recalculada ao vivo com um edital fictício.
+7. Layout responsivo, porque o painel vai ser aberto no celular.
 
-**Testes:** testes de componente da aba de CNAEs e da aba de Ranking com vitest e Testing Library.
+**Testes:** troca de tema persiste no `localStorage`; testes de componente da aba de CNAEs e da aba de Ranking com vitest e Testing Library.
 
-**Pronto quando:** toda a configuração do escopo pode ser preenchida e salva pela tela, e recarregar a página mostra os valores salvos.
+**Pronto quando:** toda a configuração do escopo pode ser preenchida e salva pela tela, e recarregar a página mostra os valores salvos; as telas seguem o visual Abby nos temas claro e escuro.
 
 ---
 
@@ -448,8 +449,8 @@ Cada tarefa tem: objetivo, contexto, passos por arquivo, testes e "pronto quando
 **Passos**
 
 1. API: `GET /editais?ordem=nota&tipo=&uf=&modalidade=&busca=&aba=ativos|descartados|marcados`, paginado; `GET /editais/:id` com classificação, ranking, itens, ficha e arquivos; `POST /editais/:id/feedback`; `GET /painel/saude` (últimas coletas, falhas, leitores de diário, custo do dia e do mês).
-2. Tela Hoje: ranking do dia com nota, motivo resumido, órgão, cidade, valor, prazo e etiqueta de dispensa ou de diário.
-3. Tela Edital: as seis linhas de motivo, a ficha com a página de cada campo e link para o PDF na página, itens, link do portal, botões "serve", "não serve" e "descartar".
+2. Tela Editais (`/`), como em `docs/design/telas.md` e no protótipo `docs/design/prototipo/editais.html`: ranking do dia com nota, motivo resumido, órgão, cidade, valor, prazo e etiqueta de dispensa ou de diário, usando os componentes `NotaSelo`, `PrazoChip`, `TipoChip`, `FonteChip`, `DispensaChip`, `Valor`, `MotivoRanking`, `PontoNovo` e `BotoesFeedback`.
+3. Tela Edital: as seis linhas de motivo, a ficha com a página de cada campo (`CitacaoPagina`) e o PDF aberto na página pelo `VisualizadorPdf`, itens, link do portal, botões "serve", "não serve" e "descartar".
 4. Abas Descartados (com motivo) e Marcados.
 5. Tela Saúde: execuções de coleta, leitores de diário com última edição, custo de IA por dia num gráfico simples, alertas de sistema.
 
