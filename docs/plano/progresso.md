@@ -6,7 +6,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 
 - [x] T01 (2026-12-13) Monorepo e ferramentas
 - [x] T02 (2026-12-13) Banco de dados e migrações
-- [ ] T03 API base e login
+- [x] T03 (2026-12-13) API base e login
 - [ ] T04 Painel base e tela de configurações
 - [ ] T05 Seeds: municípios, empresa e CNAEs de exemplo
 - [ ] T06 Cliente PNCP de produção
