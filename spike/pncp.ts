@@ -100,7 +100,6 @@ export class ClientePncp {
     const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
     const url = `${this.base}${caminho}?${qs.toString()}`;
     let espera = this.esperaInicialMs;
-    let ultimo: { status: number | null; erro: string } = { status: null, erro: "" };
 
     for (let t = 1; t <= this.tentativas; t++) {
       try {
@@ -118,7 +117,7 @@ export class ClientePncp {
         return { url, pagina: JSON.parse(corpo) as PaginaPncp<Contratacao> };
       } catch (e) {
         const status = e instanceof ErroHttp ? e.status : null;
-        ultimo = { status, erro: e instanceof Error ? e.message : String(e) };
+        const ultimo = { status, erro: e instanceof Error ? e.message : String(e) };
         if (!valeTentarDeNovo(status) || t === this.tentativas) {
           throw Object.assign(new Error(ultimo.erro), { status, url, tentativas: t });
         }

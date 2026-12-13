@@ -1,0 +1,33 @@
+# Portas fora do padrão (5442, 6390, 9100) para não colidir com outros projetos desta máquina.
+name: abby-licit-dev
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: abby
+      POSTGRES_PASSWORD: abby
+      POSTGRES_DB: abby_licit
+    ports: ["127.0.0.1:5442:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U abby -d abby_licit"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7
+    ports: ["127.0.0.1:6390:6379"]
+  # MinIO deixou de publicar imagens públicas; SeaweedFS (Apache-2.0) serve a API S3 no dev.
+  s3:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=8333 -ip.bind=0.0.0.0
+    ports: ["127.0.0.1:9100:8333"]
+    volumes: [s3data:/data]
+  s3-bucket:
+    image: chrislusf/seaweedfs:latest
+    depends_on: [s3]
+    restart: "no"
+    entrypoint: >
+      /bin/sh -c "sleep 8; echo 's3.bucket.create -name abby-licit' | weed shell -master=s3:9333"
+volumes:
+  pgdata:
+  s3data:

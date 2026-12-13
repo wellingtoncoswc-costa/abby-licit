@@ -1,6 +1,23 @@
 # Abby Licit
 
-Sistema de busca de licitações e dispensas de órgãos públicos de todo o Brasil, com casamento por CNAE, ranking e alertas no WhatsApp. Este repositório começa pelo spike de volume e custo descrito no plano de implementação.
+Sistema de busca de licitações e dispensas de órgãos públicos de todo o Brasil, com casamento por CNAE, ranking e alertas no WhatsApp. O plano está em `docs/plano/` e as regras de trabalho em `CLAUDE.md`; o andamento fica em `docs/plano/progresso.md`.
+
+## Estrutura e comandos
+
+```
+apps/api  apps/worker  apps/web   aplicações (esqueletos até as tarefas T03, T07 e T04)
+packages/core  packages/db        domínio puro e banco
+spike/                            medição de volume e custo (abaixo)
+infra/                            implantação (T21)
+```
+
+```bash
+cp .env.example .env
+npm install
+docker compose -f docker-compose.dev.yml up -d   # postgres :5442, redis :6390, S3 :9100 (bucket abby-licit)
+npm run typecheck && npm run lint && npm test
+npm run dev                                      # api, worker e web
+```
 
 ## Spike: volume do PNCP e custo da IA
 

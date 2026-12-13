@@ -223,6 +223,7 @@ function ontem(hoje: Date): Date {
 async function main() {
   const { values } = parseArgs({
     options: {
+      help: { type: "boolean", short: "h" },
       dias: { type: "string", default: "7" },
       ate: { type: "string" },
       modalidades: { type: "string", default: "4,6,8,12" },
@@ -236,13 +237,18 @@ async function main() {
       "sem-propostas": { type: "boolean", default: false },
     },
   });
+  if (values.help) {
+    const doc = (await readFile(fileURLToPath(import.meta.url), "utf8")).match(/^\/\*\*([\s\S]*?)\*\//);
+    console.log(doc?.[1]?.replace(/^ \* ?/gm, "").trim());
+    return;
+  }
 
   const hoje = new Date();
   const ate = values.ate ? new Date(`${values.ate}T00:00:00Z`) : ontem(hoje);
   const saida = values.saida ?? path.join("dados", `spike-${iso(hoje)}`);
   await mkdir(saida, { recursive: true });
 
-  let claude: Anthropic | null = null;
+  let claude: Anthropic | null;
   try {
     claude = new Anthropic();
   } catch {
