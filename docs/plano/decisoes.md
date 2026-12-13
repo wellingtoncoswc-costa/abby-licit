@@ -13,6 +13,7 @@ Pendente: rodar `npm run spike` com a chave da API do Claude e colar o resumo aq
 | 2026-12-13 | Pacotes expõem o código-fonte (`exports` aponta para `src/index.ts`), sem referências de projeto do tsc | Não há build nem emissão (`noEmit`); `tsx` e `vitest` leem TypeScript direto. Cada pacote tem seu `typecheck` |
 | 2026-12-13 | `configuracao.teto_custo_ia_dia` nasce com padrão provisório de US$ 5,00 e `teto_me_epp` sem padrão | O teto real depende do spike (decisão em aberto); sem padrão de teto a IA ficaria sem limite. Trocar na tela de configurações |
 | 2026-12-13 | Índice de busca do `edital.objeto`: GIN de trigramas sobre `imutavel_unaccent(lower(objeto))`, na migração 0001 escrita à mão | `unaccent()` não é IMMUTABLE e não entra em índice; o envoltório resolve. As consultas do painel devem usar essa mesma expressão |
+| 2026-12-13 | Coordenadas dos municípios: `kelvins/municipios-brasileiros` (github.com/kelvins/municipios-brasileiros, licença MIT), 5571 municípios com código IBGE, nome, UF, latitude e longitude. A coluna `populacao` ficou vazia | A fonte não traz população e nenhuma regra do plano a usa ainda; preencher com as estimativas do IBGE se algum critério precisar |
 
 ## URLs confirmadas
 
