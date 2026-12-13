@@ -10,7 +10,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T04 (2026-12-13) Painel base e tela de configurações
 - [x] T05 (2026-12-13) Seeds: municípios, empresa e CNAEs de exemplo
 - [x] T06 (2026-12-13) Cliente PNCP de produção
-- [ ] T07 Jobs de coleta
+- [x] T07 (2026-12-13) Jobs de coleta
 - [ ] T08 Órgãos, esfera e região
 - [ ] T09 Filtro por termos
 - [ ] T10 Cliente central de IA e controle de custo
@@ -55,4 +55,6 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 
 - T07/T08: o PNCP traz `codigoIbge` de município que pode não existir na tabela `municipio` (FK de `edital.municipio_ibge`); trocar por nulo quando não existir antes de gravar.
 - T07: `listarItens` lê a lista numa só chamada; se a API passar a paginar itens, paginar.
+- T08: `edital.orgao_id` fica nulo na coleta (a T08 faz o upsert de `orgao`); o `bruto` guarda `orgaoEntidade` para preencher os editais já coletados.
+- T07: os jobs de triagem entram na fila `triagem` e ficam esperando; a T09 cria o consumidor.
 - Wellington: chave `ANTHROPIC_API_KEY` e resultado do spike (`npm run spike`) para a seção "Resultado do spike" de `decisoes.md`.

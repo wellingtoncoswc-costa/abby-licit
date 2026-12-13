@@ -1,0 +1,1 @@
+ALTER TABLE "edital" ADD COLUMN "proposta_aberta_em" timestamp with time zone;

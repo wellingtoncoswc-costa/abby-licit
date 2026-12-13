@@ -56,6 +56,8 @@ export const edital = pgTable(
     dataAbertura: timestamp("data_abertura", { withTimezone: true }),
     dataEncerramento: timestamp("data_encerramento", { withTimezone: true }),
     situacao: text("situacao"),
+    // Última vez que a consulta de propostas em aberto trouxe este edital (T07).
+    propostaAbertaEm: timestamp("proposta_aberta_em", { withTimezone: true }),
     linkPortal: text("link_portal"),
     municipioIbge: integer("municipio_ibge").references(() => municipio.codigoIbge),
     uf: text("uf"),

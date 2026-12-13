@@ -91,6 +91,33 @@ describe("ClientePncp", () => {
   });
 });
 
+describe("tamanho de página", () => {
+  it("o padrão é 50, o máximo que a API aceita hoje", async () => {
+    const { fn, chamadas } = fetchFalso();
+    await new ClientePncp({ fetch: fn, dormir: semDormir }).publicadas(new Date(), new Date(), 6);
+    expect(new URL(chamadas[0]!).searchParams.get("tamanhoPagina")).toBe("50");
+  });
+
+  it("um 400 de tamanho que outra consulta já rebaixou não vira falha: refaz com 50", async () => {
+    let cli: ClientePncp;
+    const tamanhos: string[] = [];
+    const fn = async (url: string) => {
+      const t = new URL(url).searchParams.get("tamanhoPagina")!;
+      tamanhos.push(t);
+      if (t === "500") {
+        cli.tamanhoPagina = 50; // a outra consulta chegou primeiro
+        return { status: 400, ok: false, text: async () => "inválido" };
+      }
+      return { status: 200, ok: true, text: async () => JSON.stringify(paginar(FIXTURE, 1, 50)) };
+    };
+    cli = new ClientePncp({ fetch: fn, dormir: semDormir, tamanhoPagina: 500 });
+    const r = await cli.publicadas(new Date(), new Date(), 6);
+    expect(tamanhos).toEqual(["500", "50"]);
+    expect(r.falhas).toEqual([]);
+    expect(r.registros).toHaveLength(FIXTURE.length);
+  });
+});
+
 describe("registros fora do schema", () => {
   it("um registro sem o número de controle vai para `invalidos` e os outros passam", async () => {
     const bom = FIXTURE[0]!;

@@ -17,6 +17,7 @@ npm install
 docker compose -f docker-compose.dev.yml up -d   # postgres :5442, redis :6390, S3 :9100 (bucket abby-licit)
 npm run typecheck && npm run lint && npm test
 npm run dev                                      # api, worker e web
+npm run coleta -- --de 2026-12-01 --ate 2026-12-07   # reprocessa um período do PNCP
 ```
 
 ## Spike: volume do PNCP e custo da IA
@@ -74,7 +75,7 @@ Os preços ficam em `spike/custo.ts`. Confira na [tabela de preços da Anthropic
 | `--dias N` | 7 | Dias da janela de publicação |
 | `--ate AAAA-MM-DD` | ontem | Último dia da janela |
 | `--modalidades` | 4,6,8,12 | Códigos de modalidade do PNCP |
-| `--tamanho-pagina N` | 500 | Registros por página; cai para 50 sozinho se a API recusar |
+| `--tamanho-pagina N` | 50 | Registros por página (a API aceita no máximo 50) |
 | `--saida DIR` | `dados/spike-<data>` | Pasta dos resultados |
 | `--entrada ARQ` | | Reaproveita um `coleta.json` salvo |
 | `--amostra N` | 300 | Editais usados para medir tokens |

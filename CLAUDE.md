@@ -61,7 +61,7 @@ docker compose -f docker-compose.dev.yml up -d   # postgres, redis, minio
 
 ## Fontes externas
 
-- API de consultas do PNCP, sem login: base `https://pncp.gov.br/api/consulta`. Contratações publicadas: `GET /v1/contratacoes/publicacao` (obrigatórios `dataInicial`, `dataFinal`, `codigoModalidadeContratacao`, `pagina`; `tamanhoPagina` até 500). Propostas em aberto: `GET /v1/contratacoes/proposta` (obrigatórios `dataFinal`, `codigoModalidadeContratacao`, `pagina`). Modalidades usadas: 4 concorrência eletrônica, 6 pregão eletrônico, 8 dispensa, 12 credenciamento.
+- API de consultas do PNCP, sem login: base `https://pncp.gov.br/api/consulta`. Contratações publicadas: `GET /v1/contratacoes/publicacao` (obrigatórios `dataInicial`, `dataFinal`, `codigoModalidadeContratacao`, `pagina`; `tamanhoPagina` até 50: 100 e 500 dão HTTP 400, conferido em 2026-12-13). Propostas em aberto: `GET /v1/contratacoes/proposta` (obrigatórios `dataFinal`, `codigoModalidadeContratacao`, `pagina`). Modalidades usadas: 4 concorrência eletrônica, 6 pregão eletrônico, 8 dispensa, 12 credenciamento.
 - Itens e arquivos de uma contratação (manual de integração do PNCP): `GET /v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/itens` e `GET /v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/arquivos`. Confirme a URL base desses dois no manual de integração antes de usar e registre em `docs/plano/decisoes.md`.
 - Querido Diário (fase 2): `https://api.queridodiario.ok.org.br/gazettes`, filtrando por código IBGE. A documentação pede ritmo baixo de requisições.
 

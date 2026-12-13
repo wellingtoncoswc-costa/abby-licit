@@ -20,6 +20,11 @@ Pendente: rodar `npm run spike` com a chave da API do Claude e colar o resumo aq
 | 2026-12-13 | Node 22 ou mais novo (CI e `engines`), em vez do 20 do plano | O Vitest 5 exige Node 22.12+ e o jsdom 31 exige 22.22+; no Node 20 o teste do painel nem inicia. A máquina de produção já roda Node 22 |
 | 2026-12-13 | Domínio de produção: `abbylicit.abbysystems.com.br` (informado pelo Wellington) | Usar na T21 (Nginx e HTTPS) e em `WEB_ORIGEM` de produção |
 | 2026-12-13 | `baixarArquivo` só baixa de `pncp.gov.br` (https) | A URL vem de dados de terceiros; sem lista de servidores o worker poderia ser levado a buscar endereços internos |
+| 2026-12-13 | A API de consultas do PNCP aceita no máximo 50 registros por página (100 e 500 dão HTTP 400); o padrão do cliente passou de 500 para 50 | Conferido na API real. O spike e o CLAUDE.md diziam 500 |
+| 2026-12-13 | Coleta global, não por empresa: modalidades = união das configurações; intervalo de dispensas = o menor | Os editais são compartilhados entre empresas; no MVP há uma só |
+| 2026-12-13 | `execucao_coleta.sucesso` é falso só quando nenhuma página foi lida; falhas parciais ficam em `falhas` | É a falha total que deve disparar o alerta de coleta parada (T21) |
+| 2026-12-13 | Coluna nova `edital.proposta_aberta_em`: última vez que a consulta de propostas em aberto trouxe o edital | O plano manda "marcar como aberta" mas o modelo não tinha onde. `situacao` não serve: vem do PNCP e entra no hash |
+| 2026-12-13 | Propostas de modalidades que não são dispensa rodam a cada 4× o intervalo de dispensas; o worker relê a configuração a cada 10 min | Atende "intervalo maior" do plano sem criar outra configuração |
 
 ## URLs confirmadas
 
