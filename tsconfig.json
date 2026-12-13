@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["spike", "test"]
+  "include": ["spike", "test", "vitest.config.ts"]
 }

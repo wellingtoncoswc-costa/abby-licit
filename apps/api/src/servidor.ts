@@ -9,6 +9,7 @@ import { rotasAuth } from "./auth/rotas.js";
 import type { Sessoes } from "./auth/sessao.js";
 import { registrarErros } from "./erros.js";
 import { rotasDados } from "./rotas/dados.js";
+import { rotasRegiao } from "./rotas/regiao.js";
 
 export interface OpcoesServidor {
   db: Db;
@@ -56,6 +57,7 @@ export async function criarServidor(o: OpcoesServidor) {
   await app.register(async (protegido) => {
     protegido.addHook("preHandler", exigirSessao(o.db, o.sessoes));
     rotasDados(protegido, o.db);
+    rotasRegiao(protegido, o.db);
   });
 
   return app;

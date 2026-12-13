@@ -5,7 +5,7 @@
   "description": "Abby Licit: busca de licitações e dispensas no PNCP e em diários oficiais",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
     "spike": "tsx spike/medir.ts",
