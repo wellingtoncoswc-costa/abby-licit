@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { amostrar, executarSpike, type OpcoesSpike } from "../spike/medir.js";
-import { FIXTURE, fetchFalso } from "./fixtures/contratacoes.js";
+import { FIXTURE, fetchFalso } from "../packages/core/test/__fixtures__/contratacoes.js";
 
 function opcoes(extra: Partial<OpcoesSpike> = {}): OpcoesSpike {
   const { fn } = fetchFalso();

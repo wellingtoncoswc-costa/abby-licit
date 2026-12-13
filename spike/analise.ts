@@ -84,7 +84,7 @@ export function resumir(lista: Contratacao[], cnaes: CnaeTermos[] = CNAES_EXEMPL
 
   for (const c of lista) {
     const dia = (c.dataPublicacaoPncp ?? "").slice(0, 10) || "sem data";
-    const mod = nomeModalidade(c.modalidadeId);
+    const mod = nomeModalidade(c.modalidadeId ?? 0);
     inc(r.porDia, dia);
     inc(r.porModalidade, mod);
     r.porDiaModalidade[dia] ??= {};

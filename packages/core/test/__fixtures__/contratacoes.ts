@@ -2,7 +2,7 @@
  * Contratações FICTÍCIAS no formato da API de consultas do PNCP, para os testes.
  * Órgãos, CNPJs, valores e objetos são inventados; não são dados reais do PNCP.
  */
-import type { Contratacao } from "../../spike/tipos.js";
+import type { Contratacao } from "../../src/pncp/tipos.js";
 
 let seq = 0;
 function c(p: Partial<Contratacao> & Pick<Contratacao, "objetoCompra" | "modalidadeId" | "dataPublicacaoPncp">, uf = "SP", mun = "Campinas", esfera = "M"): Contratacao {

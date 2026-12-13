@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { filtrarPorTermos, naRegiao, normalizar, passaNoFiltro } from "../spike/termos.js";
 import { objetoGenerico, resumir, valorSigiloso, deduplicar, mediaPorDiaUtil } from "../spike/analise.js";
-import { FIXTURE } from "./fixtures/contratacoes.js";
+import { FIXTURE } from "../packages/core/test/__fixtures__/contratacoes.js";
 
 const obj = (objetoCompra: string) => ({ objetoCompra, informacaoComplementar: null });
 

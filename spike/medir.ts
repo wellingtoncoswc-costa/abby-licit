@@ -138,7 +138,7 @@ export async function executarSpike(op: OpcoesSpike): Promise<ResultadoSpike> {
     let disp = 0;
     let reg = 0;
     for (const c of abertas) {
-      const k = nomeModalidade(c.modalidadeId);
+      const k = nomeModalidade(c.modalidadeId ?? 0);
       porModalidade[k] = (porModalidade[k] ?? 0) + 1;
       if (naRegiao(c)) reg++;
       if (passaNoFiltro(c).passou) {

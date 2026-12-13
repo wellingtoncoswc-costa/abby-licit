@@ -8,7 +8,7 @@ import {
   montarSistema,
   type ResultadoClassificacao,
 } from "../spike/classificador.js";
-import { FIXTURE } from "./fixtures/contratacoes.js";
+import { FIXTURE } from "../packages/core/test/__fixtures__/contratacoes.js";
 
 describe("custo", () => {
   it("calcula o custo por edital pelo preço por milhão", () => {
