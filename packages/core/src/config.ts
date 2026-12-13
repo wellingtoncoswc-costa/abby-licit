@@ -15,6 +15,8 @@ const esquema = z.object({
   ABBYCHAT_SEGREDO: z.string().optional(),
   SESSAO_SEGREDO: z.string().min(32, "deve ter ao menos 32 caracteres"),
   FUSO: z.string().default("America/Bahia"),
+  WEB_ORIGEM: z.string().default("http://localhost:5173"),
+  API_PORTA: z.coerce.number().int().default(3000),
 });
 
 export type Config = z.infer<typeof esquema>;
