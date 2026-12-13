@@ -6,6 +6,17 @@ on:
 jobs:
   verificar:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: abby
+          POSTGRES_PASSWORD: abby
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U abby" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL_TESTE: postgres://abby:abby@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
