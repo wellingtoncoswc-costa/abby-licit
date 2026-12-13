@@ -52,7 +52,7 @@ export function montarEntrada(c: Contratacao): string {
   return [
     `Órgão: ${c.orgaoEntidade?.razaoSocial ?? "não informado"}`,
     `Local: ${local}`,
-    `Modalidade: ${nomeModalidade(c.modalidadeId)}`,
+    `Modalidade: ${nomeModalidade(c.modalidadeId ?? 0)}`,
     `Valor estimado: ${valor}`,
     `Objeto: ${c.objetoCompra}`,
     c.informacaoComplementar ? `Informação complementar: ${c.informacaoComplementar}` : "",
@@ -108,7 +108,7 @@ export interface ResultadoClassificacao {
 
 /** Classifica com o modelo menor (Claude Haiku 5.5). */
 export async function classificarMenor(client: Anthropic, modelo: string, c: Contratacao, cnaes: CnaeTermos[] = CNAES_EXEMPLO): Promise<ResultadoClassificacao> {
-  const base = { numeroControlePNCP: c.numeroControlePNCP, objeto: c.objetoCompra, modelo };
+  const base = { numeroControlePNCP: c.numeroControlePNCP, objeto: c.objetoCompra ?? "", modelo };
   try {
     const r = await client.messages.parse({
       model: modelo,
@@ -130,7 +130,7 @@ export async function classificarMenor(client: Anthropic, modelo: string, c: Con
  * modelo na mesma chamada.
  */
 export async function classificarMaior(client: Anthropic, modelo: string, c: Contratacao, cnaes: CnaeTermos[] = CNAES_EXEMPLO): Promise<ResultadoClassificacao> {
-  const base = { numeroControlePNCP: c.numeroControlePNCP, objeto: c.objetoCompra, modelo };
+  const base = { numeroControlePNCP: c.numeroControlePNCP, objeto: c.objetoCompra ?? "", modelo };
   try {
     const r = await client.beta.messages.parse({
       model: modelo,

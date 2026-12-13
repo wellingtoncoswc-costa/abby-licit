@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ClientePncp, dataPncp } from "../spike/pncp.js";
-import { FIXTURE, fetchFalso, paginar } from "./fixtures/contratacoes.js";
+import { ClientePncp, dataPncp } from "../src/pncp/cliente.js";
+import { FIXTURE, fetchFalso, paginar } from "./__fixtures__/contratacoes.js";
 
 const semDormir = async () => {};
 
@@ -87,5 +88,80 @@ describe("ClientePncp", () => {
     const r = await cli.publicadas(new Date(), new Date(), 6);
     expect(r.falhas).toHaveLength(1);
     expect(r.registros).toHaveLength(FIXTURE.length - 4);
+  });
+});
+
+describe("registros fora do schema", () => {
+  it("um registro sem o número de controle vai para `invalidos` e os outros passam", async () => {
+    const bom = FIXTURE[0]!;
+    const pagina = { ...paginar([bom], 1, 10), data: [bom, { objetoCompra: "sem número de controle" }, bom] };
+    const fn = async () => ({ status: 200, ok: true, text: async () => JSON.stringify(pagina) });
+    const r = await new ClientePncp({ fetch: fn, dormir: semDormir }).publicadas(new Date(), new Date(), 6);
+    expect(r.registros).toHaveLength(2);
+    expect(r.invalidos).toEqual([{ pagina: 1, indice: 1, erro: expect.stringContaining("numeroControlePNCP") }]);
+    expect(r.falhas).toEqual([]);
+  });
+});
+
+describe("itens, arquivos e download", () => {
+  const real = JSON.parse(readFileSync(new URL("./__fixtures__/pncp-real.json", import.meta.url), "utf8"));
+  const resposta = (corpo: unknown, status = 200) => async (url: string) => {
+    urls.push(url);
+    return { status, ok: status < 400, text: async () => JSON.stringify(corpo) };
+  };
+  const urls: string[] = [];
+
+  it("listarItens usa a base /api/pncp e lê os itens reais anonimizados", async () => {
+    const cli = new ClientePncp({ fetch: resposta(real.itens), dormir: semDormir });
+    const { itens, invalidos } = await cli.listarItens("12345678000195", 2026, 374);
+    expect(urls.at(-1)).toBe("https://pncp.gov.br/api/pncp/v1/orgaos/12345678000195/compras/2026/374/itens");
+    expect(itens).toHaveLength(3);
+    expect(invalidos).toEqual([]);
+    expect(itens[0]).toMatchObject({ numeroItem: 1, materialOuServico: "S", unidadeMedida: "unidade" });
+  });
+
+  it("item sem número entra em invalidos sem derrubar a lista; 204 vira lista vazia", async () => {
+    const lista = [...real.itens, { descricao: "sem numero" }];
+    const r = await new ClientePncp({ fetch: resposta(lista), dormir: semDormir }).listarItens("1", 2026, 1);
+    expect(r.itens).toHaveLength(3);
+    expect(r.invalidos).toHaveLength(1);
+    const vazia = await new ClientePncp({ fetch: async () => ({ status: 204, ok: true, text: async () => "" }), dormir: semDormir }).listarArquivos("1", 2026, 1);
+    expect(vazia.arquivos).toEqual([]);
+  });
+
+  it("listarArquivos lê os arquivos reais anonimizados e ignora os desativados", async () => {
+    const lista = [...real.arquivos, { ...real.arquivos[0], sequencialDocumento: 9, statusAtivo: false }];
+    const { arquivos } = await new ClientePncp({ fetch: resposta(lista), dormir: semDormir }).listarArquivos("1", 2026, 1);
+    expect(arquivos.map((a: { sequencialDocumento: number }) => a.sequencialDocumento)).toEqual([1, 2]);
+    expect(urls.at(-1)).toContain("/arquivos");
+  });
+
+  it("baixarArquivo devolve o corpo em stream e recusa servidores de fora", async () => {
+    const corpo = new Blob(["%PDF-1.4 teste"]).stream();
+    const fn = async () => ({
+      status: 200,
+      ok: true,
+      text: async () => "",
+      body: corpo,
+      headers: { get: (n: string) => ({ "content-type": "application/pdf", "content-length": "14" })[n] ?? null },
+    });
+    const cli = new ClientePncp({ fetch: fn, dormir: semDormir });
+    const r = await cli.baixarArquivo("https://pncp.gov.br/pncp-api/v1/orgaos/1/compras/2026/1/arquivos/1");
+    expect(r).toMatchObject({ tipo: "application/pdf", tamanho: 14 });
+    expect(await new Response(r.corpo).text()).toBe("%PDF-1.4 teste");
+    await expect(cli.baixarArquivo("https://exemplo.com/arquivo.pdf")).rejects.toThrow(/recusado/);
+    await expect(cli.baixarArquivo("http://pncp.gov.br/x")).rejects.toThrow(/recusado/);
+  });
+
+  it("baixarArquivo tenta de novo em 503", async () => {
+    let n = 0;
+    const fn = async () => {
+      n++;
+      if (n === 1) return { status: 503, ok: false, text: async () => "fora" };
+      return { status: 200, ok: true, text: async () => "", body: new Blob(["x"]).stream() };
+    };
+    const cli = new ClientePncp({ fetch: fn, dormir: semDormir });
+    await cli.baixarArquivo("https://pncp.gov.br/a");
+    expect(n).toBe(2);
   });
 });
