@@ -9,6 +9,8 @@ O sistema é construído em quatro fases, e cada fase é uma lista de tarefas nu
 | `fase-3-proposta.md` | 3. Proposta: itens, preço, fornecedores, cotações, documentos gerados, histórico de preços | T31 a T40 |
 | `fase-4-produto.md` | 4. Produto (opcional): várias empresas, planos, cobrança | T41 a T47 |
 
+O visual do sistema (logomarca da família Abby, tema, telas e componentes) está em `docs/design/`: `identidade-visual.md`, `logomarca.md`, `telas.md`, a pasta `marca/` e o protótipo `prototipo/editais.html`.
+
 Base do plano: o escopo e o plano do MVP aprovados em dezembro de 2026, e o spike que já está em `spike/`.
 
 ## Como usar com o Claude Code
