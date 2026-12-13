@@ -33,7 +33,7 @@ O script em `spike/` mede, antes de construir a coleta de verdade:
 
 ### Como rodar
 
-Precisa de Node.js 20 ou mais novo.
+Precisa de Node.js 22 ou mais novo.
 
 ```bash
 npm install

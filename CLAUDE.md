@@ -23,7 +23,7 @@ Se uma tarefa depender de algo que só o Wellington pode fornecer (chave de API,
 
 ## Stack e comandos
 
-- Node.js 20 ou mais novo, TypeScript estrito, ESM (`"type": "module"`), npm workspaces.
+- Node.js 22 ou mais novo, TypeScript estrito, ESM (`"type": "module"`), npm workspaces.
 - Backend: Fastify + zod. Filas: BullMQ + Redis. Banco: PostgreSQL 16 com pgvector, acesso por Drizzle ORM, migrações versionadas em `packages/db/migrations`.
 - Front: React + Vite + TanStack Query + React Router, Tailwind CSS 4, shadcn/ui (`new-york`) e lucide-react, no visual da família Abby (`docs/design/`).
 - IA: `@anthropic-ai/sdk`, saída estruturada validada com zod. Modelos por variável de ambiente (`IA_MODELO_TRIAGEM`, `IA_MODELO_LEITURA`), nunca fixos no código.
