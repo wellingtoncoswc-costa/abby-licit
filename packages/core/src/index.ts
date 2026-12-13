@@ -6,3 +6,4 @@ export * from "./cnae/exemplo.js";
 export * from "./pncp/cliente.js";
 export * from "./pncp/mapear.js";
 export * from "./pncp/tipos.js";
+export * from "./orgao/classificar.js";

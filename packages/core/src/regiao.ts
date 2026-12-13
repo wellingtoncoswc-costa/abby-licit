@@ -26,3 +26,32 @@ export function municipiosNoRaio<M extends Coordenada>(base: Coordenada, raioKm:
   }
   return dentro.sort((x, y) => x.distanciaKm - y.distanciaKm);
 }
+
+export interface ResultadoRegiao {
+  naRegiao: boolean;
+  /** Nulo quando não dá para calcular. */
+  distanciaKm: number | null;
+  motivo: string;
+}
+
+/** O edital está no raio da empresa? Sem município (ou sem coordenada) conta como fora, com o motivo. */
+export function editalNaRegiao(
+  edital: { municipio: Coordenada | null },
+  empresa: { base: Coordenada; raioKm: number },
+): ResultadoRegiao {
+  const { municipio: m } = edital;
+  const { base } = empresa;
+  if (m?.latitude == null || m.longitude == null) {
+    return { naRegiao: false, distanciaKm: null, motivo: "edital sem município com coordenada" };
+  }
+  if (base.latitude == null || base.longitude == null) {
+    return { naRegiao: false, distanciaKm: null, motivo: "empresa sem cidade base com coordenada" };
+  }
+  const d = distanciaKm({ latitude: base.latitude, longitude: base.longitude }, { latitude: m.latitude, longitude: m.longitude });
+  const naRegiao = d <= empresa.raioKm;
+  return {
+    naRegiao,
+    distanciaKm: d,
+    motivo: `a ${Math.round(d)} km da cidade base, ${naRegiao ? "dentro" : "fora"} do raio de ${empresa.raioKm} km`,
+  };
+}

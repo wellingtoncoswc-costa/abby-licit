@@ -44,6 +44,19 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("banco", () => {
     expect(linha?.objeto).toBe("Manutenção de impressoras");
   });
 
+  it("órgão: grava pelo CNPJ, liga o edital e preenche edital antigo sem órgão", async () => {
+    const { db } = base;
+    const o = { cnpj: "99999999000199", razaoSocial: "CAMARA DE TESTE", esfera: "M" as const, tipo: "camara" as const };
+    const { id } = await upsertEdital(db, novo({ chaveFonte: "orgao/1" }));
+    await upsertEdital(db, novo({ chaveFonte: "orgao/1" }), o); // hash igual: só liga o órgão
+    await upsertEdital(db, novo({ chaveFonte: "orgao/2" }), { ...o, razaoSocial: "CAMARA DE TESTE II" });
+    const [linha] = await db.select().from(edital).where(eq(edital.id, id));
+    const orgaos = await db.query.orgao.findMany({ where: (t, { eq }) => eq(t.cnpj, o.cnpj) });
+    expect(orgaos).toHaveLength(1);
+    expect(orgaos[0]).toMatchObject({ tipo: "camara", razaoSocial: "CAMARA DE TESTE II" });
+    expect(linha?.orgaoId).toBe(orgaos[0]?.id);
+  });
+
   it("itens: reenviar o mesmo número atualiza, não duplica", async () => {
     const { db } = base;
     const { id } = await upsertEdital(db, novo({ chaveFonte: "itens/1" }));

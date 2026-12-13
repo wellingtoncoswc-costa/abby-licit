@@ -1,9 +1,10 @@
-import { getTableColumns, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 import type { Db } from "../cliente.js";
-import { edital, editalItem } from "../schema/index.js";
+import { edital, editalItem, orgao } from "../schema/index.js";
 
 export type EditalNovo = typeof edital.$inferInsert;
 export type ItemNovo = Omit<typeof editalItem.$inferInsert, "editalId">;
+export type OrgaoNovo = typeof orgao.$inferInsert;
 export type ResultadoUpsert = "novo" | "atualizado" | "igual";
 
 const excluded = (coluna: string) => sql.raw(`excluded."${coluna}"`);
@@ -17,11 +18,29 @@ function setDeExcluded(tabela: Parameters<typeof getTableColumns>[0], fora: stri
   return set;
 }
 
-/** Grava pela chave (fonte, chave_fonte); só atualiza quando `hash_conteudo` muda. */
+/** Grava o órgão pelo CNPJ e devolve o id. */
+export async function upsertOrgao(db: Db, o: OrgaoNovo): Promise<number> {
+  const [linha] = await db
+    .insert(orgao)
+    .values(o)
+    .onConflictDoUpdate({
+      target: orgao.cnpj,
+      set: { ...setDeExcluded(orgao, ["id", "cnpj", "criadoEm", "atualizadoEm"]), atualizadoEm: sql`now()` },
+    })
+    .returning({ id: orgao.id });
+  return linha!.id;
+}
+
+/**
+ * Grava pela chave (fonte, chave_fonte); só atualiza quando `hash_conteudo` muda. Com `o`, grava o
+ * órgão antes e liga o edital a ele (inclusive editais antigos que ainda não tinham órgão).
+ */
 export async function upsertEdital(
   db: Db,
   e: EditalNovo,
+  o?: OrgaoNovo,
 ): Promise<{ id: number; resultado: ResultadoUpsert }> {
+  if (o) e = { ...e, orgaoId: await upsertOrgao(db, o) };
   const [linha] = await db
     .insert(edital)
     .values(e)
@@ -40,6 +59,9 @@ export async function upsertEdital(
     columns: { id: true },
     where: (t, { and, eq }) => and(eq(t.fonte, e.fonte), eq(t.chaveFonte, e.chaveFonte)),
   });
+  if (e.orgaoId) {
+    await db.update(edital).set({ orgaoId: e.orgaoId }).where(and(eq(edital.id, existente!.id), isNull(edital.orgaoId)));
+  }
   return { id: existente!.id, resultado: "igual" };
 }
 
