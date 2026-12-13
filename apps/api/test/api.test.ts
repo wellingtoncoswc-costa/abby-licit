@@ -1,7 +1,7 @@
 import argon2 from "argon2";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { criarBaseDeTeste } from "@abby-licit/db/teste";
-import { empresa, usuario, usuarioEmpresa } from "@abby-licit/db";
+import { chamadaIa, empresa, semearMunicipios, usuario, usuarioEmpresa } from "@abby-licit/db";
 import { SessoesMemoria } from "../src/auth/sessao.js";
 import { criarServidor } from "../src/servidor.js";
 
@@ -38,6 +38,7 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("api", () => {
   beforeAll(async () => {
     base = await criarBaseDeTeste();
     app = await criarServidor({ ...opcoes(), limiteLogin: 1000 });
+    await semearMunicipios(base.db);
     await novoUsuario("a@teste.com", "Empresa A");
     await novoUsuario("b@teste.com", "Empresa B");
   });
@@ -167,5 +168,25 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("api", () => {
     expect(r.json().redis).toContain("fora");
     await ok.close();
     await mal.close();
+  });
+
+  it("municípios: busca sem acento; região conta os do raio; custo soma o dia", async () => {
+    const a = await entrar(app, "a@teste.com");
+    const achados = await app.inject({ method: "GET", url: "/municipios?busca=eunapol", headers: a });
+    expect(achados.json()).toEqual([{ codigoIbge: 2910727, nome: "Eunápolis", uf: "BA" }]);
+    expect((await app.inject({ method: "GET", url: "/municipios?busca=e", headers: a })).json()).toEqual([]);
+
+    const perto = await app.inject({ method: "GET", url: "/regiao?municipio=2914653&raio=30", headers: a });
+    expect(perto.json().base.nome).toBe("Itabela");
+    const longe = await app.inject({ method: "GET", url: "/regiao?municipio=2914653&raio=150", headers: a });
+    expect(longe.json().quantidade).toBeGreaterThan(perto.json().quantidade);
+    expect(perto.json().quantidade).toBeGreaterThanOrEqual(2); // Itabela e Eunápolis
+
+    const { empresaId } = (await base.db.query.usuarioEmpresa.findFirst({
+      where: (t, { eq }) => eq(t.usuarioId, 1),
+    }))!;
+    expect((await app.inject({ method: "GET", url: "/custo", headers: a })).json()).toEqual({ hojeUsd: "0", mesUsd: "0" });
+    await base.db.insert(chamadaIa).values({ empresaId, finalidade: "classificacao", modelo: "m", sucesso: true, custoUsd: "1.25" });
+    expect((await app.inject({ method: "GET", url: "/custo", headers: a })).json()).toEqual({ hojeUsd: "1.250000", mesUsd: "1.250000" });
   });
 });

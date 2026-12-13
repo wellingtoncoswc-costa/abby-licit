@@ -3,3 +3,5 @@ dados/
 .env
 *.log
 .remember/
+dist/
+.playwright-mcp/
