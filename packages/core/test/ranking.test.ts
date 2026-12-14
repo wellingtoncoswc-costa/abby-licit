@@ -76,3 +76,20 @@ describe("ranking", () => {
     expect(criterioPrazo(6, new Date("2026-12-17T12:00:00Z"), AGORA).nota).toBe(0.3);
   });
 });
+
+describe("eliminação pela ficha", () => {
+  const longe = { latitude: -12.97, longitude: -38.5 }; // Salvador, fora do raio de 150 km
+
+  it("visita técnica obrigatória fora do raio elimina com motivo", () => {
+    const r = calcularRanking({ ...entrada({ municipio: longe }), visitaTecnicaObrigatoria: true }, AGORA);
+    expect(r.eliminado).toBe(true);
+    expect(r.motivoEliminacao).toMatch(/visita técnica obrigatória/);
+  });
+
+  it("visita obrigatória dentro do raio, ou empresa que atende fora, não elimina", () => {
+    expect(calcularRanking({ ...entrada(), visitaTecnicaObrigatoria: true }, AGORA).eliminado).toBe(false);
+    const e = { ...entrada({ municipio: longe }), visitaTecnicaObrigatoria: true };
+    e.empresa.atendeFora = true;
+    expect(calcularRanking(e, AGORA).eliminado).toBe(false);
+  });
+});

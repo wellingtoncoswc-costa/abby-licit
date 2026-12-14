@@ -1,4 +1,4 @@
-import type { Coordenada } from "../regiao.js";
+import { editalNaRegiao, type Coordenada } from "../regiao.js";
 import {
   criterioDistancia,
   criterioDocumentos,
@@ -32,6 +32,8 @@ export interface EntradaRanking {
     tipoCnae: Record<string, string>;
   };
   config: { pesos: Record<string, number>; tetoMeEpp: string | null; faixasFrete: FaixaFrete[] };
+  /** Da ficha (T13), quando já existe. */
+  visitaTecnicaObrigatoria?: boolean;
 }
 
 export interface ResultadoRanking {
@@ -42,11 +44,15 @@ export interface ResultadoRanking {
   motivoEliminacao: string | null;
 }
 
-/** Motivo para tirar o edital do ranking, ou nulo. A visita técnica e o atestado dependem da ficha (T13). */
-export function eliminar(e: Pick<EntradaRanking, "edital" | "cnaes">, agora: Date): string | null {
+/** Motivo para tirar o edital do ranking, ou nulo. O atestado que a empresa não tem espera a fase 2 (pasta de documentos). */
+export function eliminar(e: Pick<EntradaRanking, "edital" | "cnaes" | "empresa" | "visitaTecnicaObrigatoria">, agora: Date): string | null {
   const { dataEncerramento } = e.edital;
   if (dataEncerramento && dataEncerramento <= agora) return "prazo encerrado";
   if (e.cnaes.length === 0) return "nenhum CNAE da empresa combina com o objeto";
+  if (e.visitaTecnicaObrigatoria && !e.empresa.atendeFora) {
+    const r = editalNaRegiao(e.edital, { base: e.empresa.base, raioKm: e.empresa.raioKm });
+    if (!r.naRegiao) return `visita técnica obrigatória, ${r.motivo}`;
+  }
   return null;
 }
 

@@ -16,7 +16,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T10 (2026-12-13) Cliente central de IA e controle de custo: `chamar` e lote em `packages/core/src/ia`, armazém no banco, teto diário com alerta a 80% e 100%, regra de lint contra o SDK fora de `ia/`
 - [x] T11 (2026-12-13) Classificação por CNAE: prompt em `core/ia/prompts`, job `classificacao` (hash, direto ou lote, adia no teto), coletor de lotes a cada 15 min, tabela `lote_ia` (migração `0003`), fila `ranking`
 - [x] T12 (2026-12-14) Ranking: critérios e `calcularRanking` em `core/ranking`, job `ranking` (grava nota, pede ficha e alerta), faixas de frete na configuração (migração `0004`), recálculo quando a configuração muda
-- [ ] T13 Ficha resumida
+- [x] T13 (2026-12-14) Ficha resumida: extração de PDF com OCR e armazenamento S3 no core, prompt com arquivo e página por campo, job `ficha` (até 3 arquivos, edital e TR primeiro), eliminação por visita técnica obrigatória fora do raio
 - [ ] T14 Estrutura dos leitores de diários oficiais
 - [ ] T15 Levantamento e leitor do diário de Itabela
 - [ ] T16 Leitores das cidades próximas
@@ -68,8 +68,12 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T11: o caminho em lote manda um lote por edital (sem agrupar); agrupar se o volume justificar. A classificação não guarda `chamada_ia_id` (o `chamar` não devolve o id).
 - T11: `usar_lote` está desligado por padrão; sem ele tudo vai pelo caminho direto. A fila `ranking` ainda não tem consumidor (T12).
 - T09/T11: o `jobId` da classificação agora leva o hash do edital, para um edital alterado ser reclassificado (antes o id repetido era ignorado por 7 dias).
-- T12: eliminação por visita técnica fora do raio e atestado que a empresa não tem fica para a T13, que define os dados da ficha; hoje elimina só prazo encerrado e "nenhum CNAE combina".
+- T12/T13: o ranking elimina prazo encerrado, "nenhum CNAE combina" e visita técnica obrigatória fora do raio (vinda da ficha). O atestado que a empresa não tem espera a pasta de documentos (fase 2).
 - T12: as filas `ficha` e `alerta` existem e recebem jobs sem consumidor (T13 e T17). O alerta imediato sai para nota >= `limite_alerta_imediato` ou dispensa com encaixe.
 - T12: o recálculo por mudança de configuração é uma sondagem a cada 10 min (ranking calculado antes de `configuracao.atualizado_em`), não um job disparado pela API; a API não tem BullMQ. Qualquer campo da configuração dispara o recálculo.
 - T12: o critério de prazo usa `data_encerramento` (fallback: sem data, 0,5); o benefício ME/EPP vem dos itens, que só são buscados para objeto genérico; sem itens vale o `teto_me_epp` da configuração.
 - T12: sem `valor_max` na empresa, qualquer valor conta como "dentro da faixa" (editais de R$ 75 milhões ficam com nota de valor 1); definir a faixa em Configurações. Wellington: conferir se o topo do ranking dos 45 editais classificados faz sentido (rodado no banco de desenvolvimento).
+- T13: testada em 5 editais reais do banco de desenvolvimento (os de maior nota), com `IA_MODELO_LEITURA` = `claude-sonnet-5-5` e entrada limitada a 150 mil caracteres: custo de US$ 0,73 no total. Conferência automática por palavras: 89 de 101 campos aparecem na página citada (as exceções são sobretudo "riscos", paráfrases). Falta a conferência manual do Wellington para fechar o "Pronto quando" (cinco fichas em `ficha`, arquivos em `editais/<id>/` no MinIO).
+- T13: o limite de entrada padrão é 400 mil caracteres (~100 mil tokens); acima, a ficha lê só preâmbulo, objeto, habilitação e prazos e marca `leitura_parcial`. Limites de tamanho e de páginas do PDF estão em `OPCOES_EXTRACAO` (50 MB, 300 páginas), ainda sem tela de configuração.
+- T13: o armazenamento não tem URL assinada (`storage.ts`); acrescentar quando o painel abrir o arquivo (T19). Edital com vários arquivos repetidos (por exemplo edital e edital retificado) lê os três primeiros por prioridade, sem deduplicar.
+- T13/T21: a imagem do worker precisa de `poppler-utils` e `tesseract-ocr` com `tesseract-ocr-por`. O bucket do S3 tem de existir antes da primeira ficha.

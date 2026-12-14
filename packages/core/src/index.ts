@@ -16,3 +16,6 @@ export { criarSdk, type SdkIa } from "./ia/sdk.js";
 export type { ArmazemIa, RegistroChamada } from "./ia/armazem.js";
 export * from "./ia/prompts/classificacao.js";
 export * from "./ranking/index.js";
+export * from "./pdf/extrair.js";
+export * from "./storage.js";
+export * from "./ia/prompts/ficha-resumida.js";
