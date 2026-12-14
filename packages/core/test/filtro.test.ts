@@ -72,6 +72,11 @@ describe("filtrar", () => {
     expect(f(edital("Recarga de toner")).cnaes).toEqual(["9511-8/00"]);
   });
 
+  it("motivo de serviço sobre equipamento só quando um termo de equipamento casou", () => {
+    expect(f(edital("Contratação de serviços de limpeza")).motivo).toBe("nenhum termo de CNAE no objeto");
+    expect(f(edital("Serviço de manutenção de notebooks e fornecimento de peças para impressoras")).passou).toBe(true);
+  });
+
   it("objeto genérico passa pelos itens; sem itens é descartado", () => {
     const e = edital("Aquisição de material permanente");
     expect(f(e, perfil(), [{ descricao: "Notebook 15 polegadas" }]).passou).toBe(true);
