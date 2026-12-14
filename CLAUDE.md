@@ -10,6 +10,13 @@ Abby Licit busca licitações e dispensas de todos os órgãos públicos do Bras
 
 O plano completo está em `docs/plano/`. Comece por `docs/plano/00-visao-geral.md`. O andamento fica em `docs/plano/progresso.md`.
 
+## Skills obrigatórias
+
+Em todo o desenvolvimento deste repositório, o Claude Code usa sempre as skills **ponytail** e **context-mode**, do início ao fim de cada tarefa, inclusive nas tarefas pequenas.
+
+- Antes de começar qualquer tarefa, confirme que as duas skills estão disponíveis na sessão e carregue as duas.
+- Se alguma delas não estiver instalada ou não carregar, pare e avise o Wellington. Não siga a tarefa sem ela.
+
 ## Como trabalhar uma tarefa
 
 1. Leia a tarefa inteira no arquivo da fase (por exemplo `docs/plano/fase-1-mvp.md`, tarefa `T05`) e as tarefas de que ela depende.
