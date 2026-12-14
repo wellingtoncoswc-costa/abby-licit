@@ -28,7 +28,7 @@ trailer<</Root 1 0 R/Size 6>>
 
 describe("extração de PDF", () => {
   it.skipIf(!temPoppler)("lê o texto de um PDF real, sem OCR", async () => {
-    const r = await extrairPdf(PDF_TEXTO);
+    const r = await extrairPdf(PDF_TEXTO, { minCaracteres: 10 }); // sem OCR, que o CI não tem
     expect(r.usouOcr).toBe(false);
     expect(r.paginas).toHaveLength(1);
     expect(r.paginas[0]?.texto).toContain("manutencao de computadores");
