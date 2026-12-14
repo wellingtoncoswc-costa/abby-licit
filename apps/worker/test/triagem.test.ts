@@ -23,7 +23,7 @@ const contratacao = (n: number, objeto: string, extra: Partial<Contratacao> = {}
 describe.skipIf(!process.env.DATABASE_URL_TESTE)("triagem", () => {
   let base: Awaited<ReturnType<typeof criarBaseDeTeste>>;
   let empresaId: number;
-  let enfileirados: { editalId: number; empresaId: number }[];
+  let enfileirados: { editalId: number; empresaId: number; hash: string }[];
   let itensBuscados: number;
   let deps: DepsTriagem;
 
@@ -61,7 +61,7 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("triagem", () => {
     const ruim = await gravar(contratacao(2, "Aquisição de cadeiras de escritório"));
     expect(await triarEdital(deps, bom)).toMatchObject({ passaram: 1 });
     expect(await triarEdital(deps, ruim)).toMatchObject({ passaram: 0, descartados: 1 });
-    expect(enfileirados).toEqual([{ editalId: bom, empresaId }]);
+    expect(enfileirados).toEqual([{ editalId: bom, empresaId, hash: expect.any(String) }]);
     const linhas = await base.db.select().from(triagem);
     expect(linhas.find((l) => l.editalId === bom)).toMatchObject({ passou: true, cnaesPorTermo: ["4751-2/01"] });
     expect(linhas.find((l) => l.editalId === ruim)).toMatchObject({ passou: false, motivoDescarte: expect.any(String) });

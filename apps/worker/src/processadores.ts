@@ -1,7 +1,8 @@
-import { ClientePncp, type Config } from "@abby-licit/core";
+import { ClientePncp, diaDe, type Config, type DepsIa } from "@abby-licit/core";
 import { configuracaoDeColeta, type Db } from "@abby-licit/db";
-import { enfileirarClassificacao, enfileirarTriagem, type Filas } from "./filas.js";
+import { enfileirarClassificacao, enfileirarRanking, enfileirarTriagem, type Filas } from "./filas.js";
 import { dataLocal, janelaPadrao } from "./janela.js";
+import type { DepsClassificacao } from "./jobs/classificacao.js";
 import type { DepsTriagem } from "./jobs/triagem.js";
 import { coletarPropostas, coletarPublicadas, type DepsColeta } from "./jobs/coleta.js";
 
@@ -27,6 +28,25 @@ export function criarDeps(db: Db, filas: Filas, log: (m: string) => void = conso
 
 export function criarDepsTriagem(db: Db, filas: Filas, cliente: DepsTriagem["cliente"], log: (m: string) => void = console.log): DepsTriagem {
   return { db, cliente, enfileirarClassificacao: (itens) => enfileirarClassificacao(filas, itens), log };
+}
+
+export function criarDepsClassificacao(db: Db, filas: Filas, ia: DepsIa, modelo: string, log: (m: string) => void = console.log): DepsClassificacao {
+  return {
+    db,
+    ia,
+    modelo,
+    enfileirarRanking: (itens) => enfileirarRanking(filas, itens),
+    // jobId com o dia do reagendamento: o job original ainda ocupa o id sem o dia.
+    adiar: async (d, atrasoMs, prioridade) => {
+      const dia = diaDe(new Date(Date.now() + atrasoMs), "America/Bahia");
+      await filas.classificacao.add("classificacao", d, {
+        delay: atrasoMs,
+        priority: prioridade,
+        jobId: `classificacao-${d.editalId}-${d.empresaId}-adiado-${dia}`,
+      });
+    },
+    log,
+  };
 }
 
 export async function processarPublicadas(deps: DepsColeta, dados: DadosPublicadas, fuso: Config["FUSO"], agora = new Date()) {

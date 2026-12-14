@@ -7,6 +7,7 @@ import {
   pgEnum,
   pgTable,
   text,
+  timestamp,
   unique,
 } from "drizzle-orm/pg-core";
 import { id, marcas } from "./comum.js";
@@ -78,4 +79,25 @@ export const ficha = pgTable(
     ...marcas,
   },
   (t) => [unique().on(t.editalId, t.nivel)],
+);
+
+/** Lotes da Message Batches API ainda por ler: um lote por edital e empresa (classificação não urgente). */
+export const loteIa = pgTable(
+  "lote_ia",
+  {
+    id: id(),
+    loteId: text("lote_id").notNull().unique(),
+    empresaId: integer("empresa_id")
+      .notNull()
+      .references(() => empresa.id, { onDelete: "cascade" }),
+    editalId: integer("edital_id")
+      .notNull()
+      .references(() => edital.id, { onDelete: "cascade" }),
+    finalidade: finalidadeIaEnum("finalidade").notNull(),
+    modelo: text("modelo").notNull(),
+    hashEntrada: text("hash_entrada").notNull(),
+    lidoEm: timestamp("lido_em", { withTimezone: true }),
+    ...marcas,
+  },
+  (t) => [index("lote_ia_pendente_idx").on(t.lidoEm)],
 );

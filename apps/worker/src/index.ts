@@ -1,11 +1,13 @@
 import { Worker } from "bullmq";
-import { ClientePncp, lerConfig } from "@abby-licit/core";
-import { criarDb } from "@abby-licit/db";
+import { ClientePncp, criarSdk, lerConfig } from "@abby-licit/core";
+import { criarArmazemIa, criarDb } from "@abby-licit/db";
+import { classificarEdital, recolherLotes } from "./jobs/classificacao.js";
 import { triarEdital } from "./jobs/triagem.js";
 import { registrarAgenda } from "./agenda.js";
-import { conexaoRedis, criarFilas, FILAS, type JobTriagem } from "./filas.js";
+import { conexaoRedis, criarFilas, FILAS, type JobClassificacao, type JobTriagem } from "./filas.js";
 import {
   criarDeps,
+  criarDepsClassificacao,
   criarDepsTriagem,
   processarPropostas,
   processarPublicadas,
@@ -39,6 +41,23 @@ const workers = [
     concurrency: 1,
   }),
 ];
+// Sem chave não há classificação: a fila fica esperando em vez de falhar cada edital.
+if (config.ANTHROPIC_API_KEY) {
+  const depsClassificacao = criarDepsClassificacao(
+    db,
+    filas,
+    { sdk: criarSdk(config.ANTHROPIC_API_KEY), armazem: criarArmazemIa(db, config.FUSO) },
+    config.IA_MODELO_TRIAGEM,
+  );
+  workers.push(
+    new Worker(
+      FILAS.classificacao,
+      async (job) =>
+        job.name === "recolher-lotes" ? recolherLotes(depsClassificacao) : classificarEdital(depsClassificacao, job.data as JobClassificacao),
+      { connection, concurrency: 3 },
+    ),
+  );
+} else console.warn("ANTHROPIC_API_KEY ausente: a classificação por IA não roda.");
 for (const w of workers) {
   w.on("failed", (job, e) => console.error(`[${w.name}] job ${job?.id} falhou: ${e.message}`));
   w.on("completed", (job, r) => console.log(`[${w.name}] job ${job.id}:`, JSON.stringify(r)));

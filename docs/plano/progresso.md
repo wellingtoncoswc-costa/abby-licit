@@ -14,7 +14,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T08 (2026-12-13) Órgãos, esfera e região: `classificarOrgao`, `editalNaRegiao`, `upsertEdital` grava o órgão e liga o edital (também os antigos)
 - [x] T09 (2026-12-13) Filtro por termos: `filtrar` em core, job `triagem` no worker (cache de perfis 5 min, itens de objeto genérico), fila `classificacao`
 - [x] T10 (2026-12-13) Cliente central de IA e controle de custo: `chamar` e lote em `packages/core/src/ia`, armazém no banco, teto diário com alerta a 80% e 100%, regra de lint contra o SDK fora de `ia/`
-- [ ] T11 Classificação por CNAE
+- [x] T11 (2026-12-13) Classificação por CNAE: prompt em `core/ia/prompts`, job `classificacao` (hash, direto ou lote, adia no teto), coletor de lotes a cada 15 min, tabela `lote_ia` (migração `0003`), fila `ranking`
 - [ ] T12 Ranking
 - [ ] T13 Ficha resumida
 - [ ] T14 Estrutura dos leitores de diários oficiais
@@ -64,3 +64,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T10: a tabela de preços (`ia/precos.ts`, nov/2026) vem do spike; conferir na página de preços da Anthropic antes de confiar no teto. Modelo fora da tabela falha em vez de custar zero.
 - T10: `spike/` fica fora da regra de lint do SDK (script de medição). `lerLote` grava custo a cada leitura; o chamador lê cada lote uma vez e guarda o id (não há coluna para ele ainda).
 - T10: o cliente usa `messages.create` com `output_config` e valida o JSON com zod. Chamada real conferida em 2026-12-13 com `claude-haiku-5-5` (309 tokens de entrada, 64 de saída, US$ 0,000063); o cache de prompt ainda não foi exercitado, pois o prompt de teste era curto.
+- T11: falta o "Pronto quando": revisar à mão 50 editais classificados e registrar o resultado e o custo diário em `decisoes.md` (depende da coleta real e de aplicar a migração `0003` no banco de desenvolvimento).
+- T11: o caminho em lote manda um lote por edital (sem agrupar); agrupar se o volume justificar. A classificação não guarda `chamada_ia_id` (o `chamar` não devolve o id).
+- T11: `usar_lote` está desligado por padrão; sem ele tudo vai pelo caminho direto. A fila `ranking` ainda não tem consumidor (T12).
+- T09/T11: o `jobId` da classificação agora leva o hash do edital, para um edital alterado ser reclassificado (antes o id repetido era ignorado por 7 dias).

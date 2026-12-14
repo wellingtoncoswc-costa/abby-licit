@@ -20,4 +20,6 @@ export async function registrarAgenda(filas: Filas, db: Db) {
     { every: intervaloDispensasMin * FATOR_OUTRAS * MIN },
     { name: "propostas", data: { grupo: "outras" } },
   );
+  // Lotes da IA ficam prontos em até 24 h; a leitura é barata e só toca os pendentes.
+  await filas.classificacao.upsertJobScheduler("recolher-lotes", { every: 15 * MIN }, { name: "recolher-lotes", data: {} });
 }

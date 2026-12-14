@@ -9,3 +9,4 @@ export { semearExemplo } from "./seeds/exemplo.js";
 export * from "./repos/coleta.js";
 export * from "./repos/triagem.js";
 export * from "./repos/ia.js";
+export * from "./repos/classificacao.js";
