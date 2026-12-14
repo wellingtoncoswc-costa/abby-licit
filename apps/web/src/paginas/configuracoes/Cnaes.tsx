@@ -12,6 +12,13 @@ import { avisarErro } from "@/lib/dados";
 import type { Cnae, Termo } from "@/lib/tipos";
 import { Campo, Marcar } from "./Campo";
 
+interface Sugestao {
+  id: number;
+  termo: string;
+  tipo: "incluir" | "excluir";
+  evidencias: number;
+}
+
 const TIPOS: Record<Cnae["tipo"], string> = {
   servico_presencial: "Serviço presencial",
   servico_remoto: "Serviço remoto",
@@ -44,11 +51,41 @@ function CartaoCnae({ cnae }: { cnae: Cnae }) {
     onError: avisarErro,
   });
 
+  const sugestoes = useQuery({ queryKey: ["sugestoes", cnae.id], queryFn: () => api<Sugestao[]>(`/cnaes/${cnae.id}/sugestoes`) });
+  const decidir = useMutation({
+    mutationFn: ({ id, aceitar }: { id: number; aceitar: boolean }) => api(`/sugestoes/${id}/${aceitar ? "aceitar" : "recusar"}`, { method: "POST" }),
+    onSuccess: (_r, { aceitar }) => {
+      void qc.invalidateQueries({ queryKey: ["sugestoes", cnae.id] });
+      if (aceitar) void refazer();
+      toast.success(aceitar ? "Termo aceito: o filtro já usa." : "Sugestão recusada.");
+    },
+    onError: avisarErro,
+  });
+
   const lista = termos.data ?? [];
   const de = (tipo: "incluir" | "excluir") => lista.filter((t) => t.tipo === tipo).map((t) => ({ id: t.id, texto: t.termo }));
 
   return (
     <Card className="space-y-4">
+      {(sugestoes.data?.length ?? 0) > 0 && (
+        <section aria-label={`Sugestões para o CNAE ${cnae.codigo}`} className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+          <p className="mb-2 text-xs font-medium text-muted-foreground">Sugestões pelo seu feedback</p>
+          <ul className="space-y-2">
+            {sugestoes.data!.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span>
+                  {s.tipo === "excluir" ? "Excluir" : "Incluir"} <strong className="font-medium">{s.termo}</strong>
+                  <span className="text-muted-foreground"> · em {s.evidencias} editais</span>
+                </span>
+                <span className="flex gap-1">
+                  <Button size="sm" onClick={() => decidir.mutate({ id: s.id, aceitar: true })} disabled={decidir.isPending}>Aceitar</Button>
+                  <Button size="sm" variant="outline" onClick={() => decidir.mutate({ id: s.id, aceitar: false })} disabled={decidir.isPending}>Recusar</Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-mono text-sm">{cnae.codigo}{cnae.principal && <Badge className="ml-2">principal</Badge>}</p>

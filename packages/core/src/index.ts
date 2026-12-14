@@ -27,3 +27,4 @@ export * from "./alertas/telegram.js";
 export * from "./alertas/montar.js";
 export * from "./alertas/comandos.js";
 export * from "./diarios/formatos/imap-transparencia.js";
+export * from "./filtro/sugerir.js";

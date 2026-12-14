@@ -5,6 +5,7 @@ import { classificarEdital, recolherLotes } from "./jobs/classificacao.js";
 import { alertaImediato, avisosDePrazo, avisosDoSistema, resumoDiario } from "./jobs/alertas.js";
 import { ouvirComandos } from "./jobs/comandos.js";
 import { lerTodasAsFontes } from "./jobs/diario.js";
+import { gerarSugestoes } from "./jobs/sugestoes.js";
 import { gerarFicha } from "./jobs/ficha.js";
 import { calcularEdital, recalcularDesatualizados } from "./jobs/ranking.js";
 import { triarEdital } from "./jobs/triagem.js";
@@ -52,7 +53,11 @@ const workers = [
   }),
   new Worker(
     FILAS.ranking,
-    async (job) => (job.name === "recalcular" ? recalcularDesatualizados(depsRanking) : calcularEdital(depsRanking, job.data as JobRanking)),
+    async (job) => {
+      if (job.name === "recalcular") return recalcularDesatualizados(depsRanking);
+      if (job.name === "sugerir-termos") return gerarSugestoes(db);
+      return calcularEdital(depsRanking, job.data as JobRanking);
+    },
     { connection, concurrency: 2 },
   ),
 ];

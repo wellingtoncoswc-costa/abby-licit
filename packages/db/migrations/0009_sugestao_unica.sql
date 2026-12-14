@@ -1,0 +1,1 @@
+ALTER TABLE "sugestao_termo" ADD CONSTRAINT "sugestao_termo_empresa_cnae_id_termo_tipo_unique" UNIQUE("empresa_cnae_id","termo","tipo");

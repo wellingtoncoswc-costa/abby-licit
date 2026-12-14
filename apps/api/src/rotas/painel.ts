@@ -3,11 +3,13 @@ import { z } from "zod";
 import type { Armazenamento } from "@abby-licit/core";
 import {
   arquivoDaEmpresa,
+  decidirSugestao,
   desfazerFeedback,
   detalheEdital,
   listarEditais,
   registrarFeedback,
   saudeDoPainel,
+  sugestoesPendentes,
   type Db,
 } from "@abby-licit/db";
 import { ErroApi, naoEncontrado, validar } from "../erros.js";
@@ -66,6 +68,15 @@ export function rotasPainel(app: FastifyInstance, db: Db, armazenamento?: Armaze
     const bytes = await armazenamento.get(a.chave);
     return reply.type("application/pdf").header("content-disposition", "inline").send(Buffer.from(bytes));
   });
+
+  // Sugestões de termos a partir do feedback (T20): você decide, o filtro só muda depois do "aceitar".
+  app.get("/cnaes/:id/sugestoes", (req) => sugestoesPendentes(db, req.empresaId, idParam(req)));
+  for (const [caminho, aceitar] of [["aceitar", true], ["recusar", false]] as const) {
+    app.post(`/sugestoes/:id/${caminho}`, async (req, reply) => {
+      if (!(await decidirSugestao(db, req.empresaId, idParam(req), aceitar))) throw naoEncontrado("Sugestão");
+      return reply.status(204).send();
+    });
+  }
 
   app.get("/painel/saude", (req) => saudeDoPainel(db, req.empresaId));
 }

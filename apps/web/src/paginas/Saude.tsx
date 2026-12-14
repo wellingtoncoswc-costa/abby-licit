@@ -81,6 +81,25 @@ export default function Saude() {
       </Card>
 
       <Card>
+        <h2 className="mb-1 text-base font-semibold">Relevância do topo</h2>
+        <p className="mb-3 text-xs text-muted-foreground">Dos 10 primeiros de cada dia, quantos você marcou “serve” e quantos “não serve”.</p>
+        {s.relevanciaTopo.length === 0 ? <p className="text-sm text-muted-foreground">Ainda não há editais no ranking dos últimos 30 dias.</p> : (
+          <ul className="space-y-1" aria-label="Relevância do topo por dia">
+            {s.relevanciaTopo.map((d) => (
+              <li key={d.dia} className="flex items-center gap-2 text-xs">
+                <span className="w-20 shrink-0 tabular-nums text-muted-foreground">{d.dia.slice(5).split("-").reverse().join("/")}</span>
+                <span className="flex h-3 w-40 overflow-hidden rounded-sm bg-muted" aria-hidden>
+                  <span className="bg-chart-1" style={{ width: `${d.serve * 10}%` }} />
+                  <span className="bg-chart-2" style={{ width: `${d.nao_serve * 10}%` }} />
+                </span>
+                <span className="tabular-nums">{d.serve} serve · {d.nao_serve} não serve</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card>
         <h2 className="mb-3 text-base font-semibold">Alertas do sistema</h2>
         {s.alertasSistema.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum alerta do sistema.</p> : (
           <ul className="divide-y text-sm">

@@ -37,4 +37,6 @@ export async function registrarAgenda(filas: Filas, db: Db) {
   }
   await filas.alerta.upsertJobScheduler("prazos", { every: HORA }, { name: "prazos", data: {} });
   await filas.alerta.upsertJobScheduler("sistema", { every: 5 * MIN }, { name: "sistema", data: {} });
+  // Segunda-feira, 3h em Bahia: sugestões de termos a partir do feedback da semana.
+  await filas.ranking.upsertJobScheduler("sugerir-termos", { pattern: "0 3 * * 1", tz: "America/Bahia" }, { name: "sugerir-termos", data: {} });
 }

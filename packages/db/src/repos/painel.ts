@@ -1,6 +1,7 @@
 import { and, desc, eq, sql, type SQL } from "drizzle-orm";
 import { distanciaKm } from "@abby-licit/core";
 import type { Db } from "../cliente.js";
+import { relevanciaDoTopo } from "./sugestoes.js";
 import { alerta, classificacao, configuracao, edital, editalArquivo, editalItem, feedback, ficha, fonteDiario, municipio, orgao, ranking, triagem } from "../schema/index.js";
 
 export type Aba = "ativos" | "descartados" | "marcados";
@@ -200,5 +201,6 @@ export async function saudeDoPainel(db: Db, empresaId: number) {
     custo: { hojeUsd: dias.find((d) => d.dia === diaHoje)?.usd ?? "0", mesUsd: mes?.usd ?? "0", tetoDiaUsd: cfg?.teto ?? "0", porDia: dias },
     alertasSistema: sistema,
     alertasEnviadosHoje: hoje?.n ?? 0,
+    relevanciaTopo: await relevanciaDoTopo(db, empresaId),
   };
 }
