@@ -191,3 +191,22 @@ describe("itens, arquivos e download", () => {
     expect(n).toBe(2);
   });
 });
+
+describe("ClientePncp.contar", () => {
+  const resposta = (corpo: unknown, status = 200) => new Response(corpo === null ? null : JSON.stringify(corpo), { status });
+
+  it("lê só a primeira página, com o município no filtro, e devolve o total", async () => {
+    const urls: string[] = [];
+    const cliente = new ClientePncp({ fetch: (async (u: string) => (urls.push(u), resposta({ data: [], totalRegistros: 17, totalPaginas: 2 }))) as unknown as typeof fetch });
+    expect(await cliente.contar("/v1/contratacoes/publicacao", { dataInicial: "20261001", codigoMunicipioIbge: "2914653" })).toBe(17);
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain("codigoMunicipioIbge=2914653");
+    expect(urls[0]).toContain("pagina=1");
+    expect(urls[0]).toContain("tamanhoPagina=10");
+  });
+
+  it("204 (sem conteúdo) conta zero", async () => {
+    const cliente = new ClientePncp({ fetch: (async () => resposta(null, 204)) as unknown as typeof fetch });
+    expect(await cliente.contar("/v1/contratacoes/publicacao", {})).toBe(0);
+  });
+});

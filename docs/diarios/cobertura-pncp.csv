@@ -1,0 +1,197 @@
+codigo_ibge,nome,uf,distancia_km,pregao,concorrencia,dispensa,credenciamento,total
+2914653,Itabela,BA,0,5,3,5,0,13
+2910727,Eunápolis,BA,23,12,4,40,1,57
+2911808,Guaratinga,BA,24,9,0,14,1,24
+2915601,Itamaraju,BA,52,13,0,21,2,36
+2915304,Itagimirim,BA,55,2,1,0,0,3
+2925303,Porto Seguro,BA,55,14,2,18,1,35
+2927705,Santa Cruz Cabrália,BA,65,4,0,1,0,5
+2916302,Itapebi,BA,69,2,0,1,1,4
+2918456,Jucuruçu,BA,71,0,0,5,0,5
+2925501,Prado,BA,92,6,0,6,0,12
+2933257,Vereda,BA,92,2,0,2,0,4
+2916005,Itanhém,BA,105,2,0,0,0,2
+2903409,Belmonte,BA,108,3,0,12,1,16
+2931350,Teixeira de Freitas,BA,109,67,0,57,6,130
+2900801,Alcobaça,BA,112,3,1,3,0,7
+2921104,Medeiros Neto,BA,113,0,0,11,1,12
+2920908,Mascote,BA,117,0,0,0,0,0
+2906303,Canavieiras,BA,119,3,2,14,0,19
+2923902,Pau Brasil,BA,124,3,0,0,0,3
+2905602,Camacan,BA,129,5,0,5,0,10
+2928059,Santa Luzia,BA,129,2,0,36,1,39
+2906907,Caravelas,BA,132,2,2,10,0,14
+2912806,Ibirapuã,BA,137,3,2,1,3,9
+2918902,Lajedão,BA,142,3,2,0,0,5
+2902252,Arataca,BA,146,3,2,4,0,9
+2923001,Nova Viçosa,BA,148,3,0,7,0,10
+2932507,Una,BA,153,15,1,21,0,37
+2918555,Jussari,BA,154,3,2,0,0,5
+2915403,Itaju do Colônia,BA,161,2,0,0,0,2
+2922003,Mucuri,BA,167,11,0,0,0,11
+2929354,São José da Vitória,BA,168,3,0,0,0,3
+2910909,Firmino Alves,BA,181,2,0,0,0,2
+2927804,Santa Cruz da Vitória,BA,181,28,1,1,2,32
+2904704,Buerarema,BA,182,0,0,0,0,0
+2916203,Itapé,BA,188,7,4,5,0,16
+2911006,Floresta Azul,BA,190,0,0,1,0,1
+2912103,Ibicaraí,BA,191,12,2,16,1,31
+2903300,Barro Preto,BA,198,7,1,12,0,20
+2914802,Itabuna,BA,201,72,7,92,1,172
+2913606,Ilhéus,BA,205,22,4,40,1,67
+2900900,Almadina,BA,207,0,0,0,0,0
+2915502,Itajuípe,BA,212,3,0,17,0,20
+2908002,Coaraci,BA,215,10,0,0,0,10
+2932705,Uruçuca,BA,222,5,2,3,0,10
+2916609,Itapitanga,BA,240,3,0,2,1,6
+2911501,Gongogi,BA,251,0,0,0,0,0
+2902401,Aurelino Leal,BA,252,8,1,15,1,25
+2932200,Ubaitaba,BA,254,3,0,7,0,10
+2915205,Itagibá,BA,257,12,1,9,2,24
+2914901,Itacaré,BA,262,8,2,6,2,18
+2932309,Ubatã,BA,263,3,1,0,0,4
+2903102,Barra do Rocha,BA,264,2,0,0,1,3
+2912707,Ibirapitanga,BA,268,14,2,13,3,32
+2913903,Ipiaú,BA,273,8,2,215,1,226
+2912905,Ibirataia,BA,279,6,0,3,0,9
+2920700,Maraú,BA,281,10,8,6,3,27
+2905800,Camamu,BA,297,4,0,1,1,6
+2922755,Nova Ibiá,BA,307,1,1,0,0,2
+2913457,Igrapiúna,BA,308,6,1,0,0,7
+2915700,Itamari,BA,311,1,0,3,0,4
+2924678,Piraí do Norte,BA,313,0,1,0,0,1
+2911204,Gandu,BA,315,6,4,5,6,21
+2917300,Ituberá,BA,320,7,6,8,1,22
+2933505,Wenceslau Guimarães,BA,321,4,1,5,5,15
+2931608,Teolândia,BA,332,0,0,0,0,0
+2922607,Nilo Peçanha,BA,334,4,4,1,0,9
+2931202,Taperoá,BA,342,11,4,3,0,18
+2905404,Cairu,BA,347,2,1,11,2,16
+2925758,Presidente Tancredo Neves,BA,348,15,3,36,6,60
+2932903,Valença,BA,360,27,1,71,2,101
+3203502,Montanha,ES,193,8,3,35,0,46
+3204054,Pedro Canário,ES,197,34,2,4,3,43
+3203601,Mucurici,ES,198,2,4,1,0,7
+3204252,Ponto Belo,ES,202,6,1,0,0,7
+3204104,Pinheiros,ES,216,16,4,28,0,48
+3201605,Conceição da Barra,ES,225,16,2,27,0,45
+3201001,Boa Esperança,ES,232,19,2,26,4,51
+3202108,Ecoporanga,ES,241,3,3,25,1,32
+3204906,São Mateus,ES,241,71,17,68,0,156
+3205150,Vila Pavão,ES,252,10,2,8,1,21
+3203908,Nova Venécia,ES,254,25,2,26,2,55
+3203056,Jaguaré,ES,265,24,5,8,0,37
+3200169,Água Doce do Norte,ES,267,12,0,0,0,12
+3200904,Barra de São Francisco,ES,281,22,1,59,2,84
+3205176,Vila Valério,ES,283,0,0,0,0,0
+3204708,São Gabriel da Palha,ES,291,43,5,37,2,87
+3205010,Sooretama,ES,296,16,2,18,0,36
+3200136,Águia Branca,ES,296,18,1,8,1,28
+3203304,Mantenópolis,ES,303,13,4,6,1,24
+3202256,Governador Lindenberg,ES,305,12,2,19,2,35
+3204658,São Domingos do Norte,ES,308,7,3,20,2,32
+3204351,Rio Bananal,ES,311,21,3,15,0,39
+3200359,Alto Rio Novo,ES,317,6,2,5,0,13
+3203205,Linhares,ES,318,45,9,48,1,103
+3204005,Pancas,ES,325,14,1,9,0,24
+3203353,Marilândia,ES,332,2,0,6,0,8
+3201506,Colatina,ES,350,46,4,107,1,158
+3200805,Baixo Guandu,ES,362,11,9,61,0,81
+3203130,João Neiva,ES,365,13,2,7,0,22
+3200607,Aracruz,ES,369,22,6,30,2,60
+3202504,Ibiraçu,ES,373,62,4,7,1,74
+3202207,Fundão,ES,385,21,1,9,1,32
+3160306,Santo Antônio do Jacinto,MG,66,1,3,1,0,5
+3158102,Santa Maria do Salto,MG,73,5,2,1,0,8
+3157104,Salto da Divisa,MG,75,3,3,0,0,6
+3134707,Jacinto,MG,92,5,3,71,0,79
+3146750,Palmópolis,MG,94,5,1,0,0,6
+3136504,Jordânia,MG,100,13,2,6,3,24
+3156601,Rubim,MG,107,11,0,3,0,14
+3155108,Rio do Prado,MG,108,0,3,0,0,3
+3106606,Bertópolis,MG,121,1,0,0,0,1
+3157658,Santa Helena de Minas,MG,127,3,0,0,0,3
+3125606,Felisburgo,MG,128,14,1,4,0,19
+3101706,Almenara,MG,129,16,6,9,1,32
+3105202,Bandeira,MG,132,0,4,1,1,6
+3170305,Umburatiba,MG,132,0,1,0,0,1
+3138906,Machacalis,MG,136,0,1,0,0,1
+3127057,Fronteira dos Vales,MG,149,0,0,0,0,0
+3166709,Serra dos Aimorés,MG,153,2,1,0,0,3
+3135803,Jequitinhonha,MG,156,9,0,2,0,11
+3136009,Joaíma,MG,156,5,0,3,0,8
+3100906,Águas Formosas,MG,157,9,2,1,0,12
+3140555,Mata Verde,MG,160,3,2,0,0,5
+3120151,Crisólita,MG,162,5,1,1,0,7
+3144300,Nanuque,MG,165,7,7,12,0,26
+3113701,Carlos Chagas,MG,180,14,0,0,0,14
+3122454,Divisópolis,MG,180,4,3,0,0,7
+3148509,Pavão,MG,181,6,0,5,1,12
+3143153,Monte Formoso,MG,183,4,0,1,0,5
+3148707,Pedra Azul,MG,195,3,6,7,2,18
+3145356,Novo Oriente de Minas,MG,199,1,0,2,0,3
+3133303,Itaobim,MG,207,0,0,2,0,2
+3141405,Medina,MG,208,4,1,4,1,10
+3152170,Ponto dos Volantes,MG,208,6,5,0,1,12
+3146305,Padre Paraíso,MG,212,12,3,4,0,19
+3102704,Cachoeira de Pajeú,MG,217,0,1,0,0,1
+3115458,Catuji,MG,224,3,1,0,4,8
+3104700,Ataléia,MG,232,6,0,1,2,9
+3134004,Itinga,MG,235,0,0,0,0,0
+3113008,Caraí,MG,238,0,0,0,0,0
+3117009,Comercinho,MG,240,0,0,0,0,0
+3132305,Itaipé,MG,243,2,2,0,1,5
+3146206,Ouro Verde de Minas,MG,247,0,0,0,0,0
+3168606,Teófilo Otoni,MG,252,20,4,39,0,63
+3126802,Frei Gaspar,MG,259,0,0,0,0,0
+3137007,Ladainha,MG,261,6,1,0,0,7
+3145307,Novo Cruzeiro,MG,266,7,14,1,1,23
+3103405,Araçuaí,MG,269,6,8,16,5,35
+3144672,Nova Belém,MG,269,2,0,0,0,2
+3152402,Poté,MG,273,2,0,0,1,3
+3119500,Coronel Murta,MG,280,2,1,4,0,7
+3131802,Itabirinha,MG,284,4,0,1,1,6
+3139607,Mantena,MG,288,16,1,14,0,31
+3135456,Jenipapo de Minas,MG,293,62,5,30,13,110
+3162575,São João do Manteninha,MG,293,0,0,6,0,6
+3171600,Virgem da Lapa,MG,298,7,3,3,2,15
+3165552,Setubinha,MG,299,0,0,1,0,1
+3126505,Francisco Badaró,MG,301,0,0,0,0,0
+3126752,Franciscópolis,MG,302,10,1,0,0,11
+3139201,Malacacheta,MG,303,4,0,0,0,4
+3141504,Mendes Pimentel,MG,304,4,0,5,0,9
+3161056,São Félix de Minas,MG,304,7,0,10,0,17
+3115706,Central de Minas,MG,306,0,0,4,2,6
+3106507,Berilo,MG,312,0,0,0,0,0
+3120839,Cuparaque,MG,312,4,1,0,2,7
+3102852,Angelândia,MG,315,2,1,0,0,3
+3127370,Goiabeira,MG,320,4,2,2,2,10
+3116100,Chapada do Norte,MG,322,6,0,0,2,8
+3136520,José Gonçalves de Minas,MG,326,3,1,14,0,18
+3141801,Minas Novas,MG,330,24,2,19,2,47
+3112307,Capelinha,MG,338,11,5,5,0,21
+3138351,Leme do Prado,MG,338,7,4,1,0,12
+3169703,Turmalina,MG,346,12,4,1,1,18
+3104452,Aricanduva,MG,349,10,1,7,0,18
+3171071,Veredinha,MG,349,0,0,0,0,0
+3118403,Conselheiro Pena,MG,354,9,5,2,1,17
+3154309,Resplendor,MG,354,4,2,7,1,14
+3134103,Itueta,MG,358,6,0,0,0,6
+3101102,Aimorés,MG,363,30,9,8,1,48
+3159506,Santa Rita do Itueto,MG,365,5,0,8,0,13
+3132503,Itamarandiba,MG,378,28,4,36,5,73
+3113503,Carbonita,MG,382,9,0,6,6,21
+3102209,Alvarenga,MG,391,8,3,1,0,12
+3151909,Pocrane,MG,404,10,4,2,0,16
+3144003,Mutum,MG,411,12,15,2,5,34
+3168051,Taparuba,MG,415,4,4,2,1,11
+3165909,Senador Modestino Gonçalves,MG,417,5,0,3,6,14
+3125408,Felício dos Santos,MG,425,8,0,3,0,11
+3131208,Ipanema,MG,425,19,0,3,1,23
+3117405,Conceição de Ipanema,MG,436,11,1,14,2,28
+3125507,São Gonçalo do Rio Preto,MG,436,0,0,0,0,0
+3120102,Couto de Magalhães de Minas,MG,447,20,1,1,1,23
+3121605,Diamantina,MG,467,62,6,30,0,98
+3153301,Presidente Kubitschek,MG,481,7,0,10,1,18
+3121001,Datas,MG,482,1,0,0,1,2
+3127602,Gouveia,MG,490,7,1,0,0,8

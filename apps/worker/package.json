@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "typecheck": "tsc --noEmit",
-    "coleta": "tsx --env-file-if-exists=../../.env src/cli/coleta.ts"
+    "coleta": "tsx --env-file-if-exists=../../.env src/cli/coleta.ts",
+    "cobertura-pncp": "tsx --env-file-if-exists=../../.env src/cli/cobertura-pncp.ts"
   },
   "dependencies": {
     "@abby-licit/core": "0.1.0",

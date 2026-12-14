@@ -171,6 +171,13 @@ export class ClientePncp {
     });
   }
 
+  /** Quantas contratações a consulta tem, lendo só a primeira página (para medir cobertura sem baixar tudo). */
+  async contar(caminho: string, params: Record<string, string | number>): Promise<number> {
+    const qs = new URLSearchParams(Object.entries({ ...params, pagina: 1, tamanhoPagina: 10 }).map(([k, v]) => [k, String(v)]));
+    const bruto = await this.json(`${this.base}${caminho}?${qs}`, { novasTentativas: 0 });
+    return bruto === null ? 0 : (paginaSchema.parse(bruto).totalRegistros ?? 0);
+  }
+
   /**
    * Lê todas as páginas de uma consulta. Uma página que falha depois de todas as tentativas
    * entra em `falhas` e a coleta segue para a próxima; um registro fora do schema entra em
