@@ -7,3 +7,4 @@ export * from "./pncp/cliente.js";
 export * from "./pncp/mapear.js";
 export * from "./pncp/tipos.js";
 export * from "./orgao/classificar.js";
+export * from "./filtro/filtrar.js";

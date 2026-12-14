@@ -12,7 +12,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T06 (2026-12-13) Cliente PNCP de produção
 - [x] T07 (2026-12-13) Jobs de coleta
 - [x] T08 (2026-12-13) Órgãos, esfera e região: `classificarOrgao`, `editalNaRegiao`, `upsertEdital` grava o órgão e liga o edital (também os antigos)
-- [ ] T09 Filtro por termos
+- [x] T09 (2026-12-13) Filtro por termos: `filtrar` em core, job `triagem` no worker (cache de perfis 5 min, itens de objeto genérico), fila `classificacao`
 - [ ] T10 Cliente central de IA e controle de custo
 - [ ] T11 Classificação por CNAE
 - [ ] T12 Ranking
@@ -58,3 +58,6 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T07: os jobs de triagem entram na fila `triagem` e ficam esperando; a T09 cria o consumidor.
 - Wellington: chave `ANTHROPIC_API_KEY` e resultado do spike (`npm run spike`) para a seção "Resultado do spike" de `decisoes.md`.
 - T08/T09: a distância até a cidade base não é gravada; `editalNaRegiao` calcula na triagem a partir de `municipio` (a T09 carrega as coordenadas do município do edital e da base).
+- T09: conferir a taxa de passagem sobre a coleta de um dia real contra o spike (não medida: os testes usam fixtures).
+- T09: `empresa.atende_fora` desliga a exigência de raio para serviço presencial; confirmar se é o sentido desejado.
+- T09/T11: o job de triagem enfileira `classificacao`, que ainda não tem consumidor (T11).
