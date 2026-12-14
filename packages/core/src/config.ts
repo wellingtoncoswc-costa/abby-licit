@@ -11,8 +11,8 @@ const esquema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   IA_MODELO_TRIAGEM: z.string().min(1),
   IA_MODELO_LEITURA: z.string().min(1),
-  ABBYCHAT_URL: z.string().optional(),
-  ABBYCHAT_SEGREDO: z.string().optional(),
+  /** Do @BotFather. Sem ele, os alertas ficam desligados. */
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
   SESSAO_SEGREDO: z.string().min(32, "deve ter ao menos 32 caracteres"),
   FUSO: z.string().default("America/Bahia"),
   WEB_ORIGEM: z.string().default("http://localhost:5173"),

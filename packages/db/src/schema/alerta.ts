@@ -18,7 +18,6 @@ export const alerta = pgTable("alerta", {
     .references(() => empresa.id, { onDelete: "cascade" }),
   tipo: tipoAlertaEnum("tipo").notNull(),
   editais: integer("editais").array().notNull().default([]),
-  modeloWhatsapp: text("modelo_whatsapp"),
   payload: jsonb("payload"),
   situacao: situacaoAlertaEnum("situacao").notNull().default("pendente"),
   erro: text("erro"),

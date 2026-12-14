@@ -62,7 +62,7 @@ const configEdicao = z
     corteFicha: z.number().int().min(0).max(100),
     limiteAlertaImediato: z.number().int().min(0).max(100),
     horaResumo: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "use HH:MM"),
-    whatsappDestino: z.string().nullable(),
+    telegramChatId: z.string().regex(/^-?\d{1,20}$/, "use só o número do chat").nullable(),
     modalidades: z.array(z.number().int()),
     esferas: z.array(z.enum(["F", "E", "M", "D"])),
     tiposOrgao: z.array(z.enum(["prefeitura", "camara", "autarquia", "estado", "federal", "outro"])),

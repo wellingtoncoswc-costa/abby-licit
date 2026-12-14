@@ -59,7 +59,7 @@ Antes de começar: a pasta guarda documentos reais da empresa. Eles ficam só no
 
 **Passos**
 
-1. Job diário: documentos que vencem em 15 e 5 dias geram alerta `documento` (novo modelo de WhatsApp, a ser aprovado) e e-mail se configurado (SMTP por ambiente, opcional).
+1. Job diário: documentos que vencem em 15 e 5 dias geram alerta `documento` (mensagem nova do bot do Telegram) e e-mail se configurado (SMTP por ambiente, opcional).
 2. Para cada edital marcado "serve" ou acima do corte, verificar documentos que vencem antes da data de abertura e incluir o aviso no alerta e na tela do edital.
 3. Link oficial de emissão no alerta e na pasta.
 
@@ -194,12 +194,12 @@ Antes de começar: a pasta guarda documentos reais da empresa. Eles ficam só no
 1. No upsert, quando `hash_conteudo` muda, gravar `edital_versao` com os campos que mudaram (datas, situação, valor, objeto).
 2. Arquivos novos na lista de arquivos da contratação também contam como mudança (por exemplo, edital retificado).
 3. Atos de retificação, adiamento e cancelamento lidos nos diários são vinculados ao edital original.
-4. Alerta `mudanca` (novo modelo de WhatsApp) para editais marcados "serve", com o que mudou em uma linha.
+4. Alerta `mudanca` (mensagem do bot do Telegram) para editais marcados "serve", com o que mudou em uma linha.
 5. Prazo novo recalcula o ranking e os alertas de prazo.
 
 **Testes:** mudança de data gera versão e alerta; mudança irrelevante (campo fora da lista) não alerta.
 
-**Pronto quando:** um adiamento real de um edital marcado chega no WhatsApp.
+**Pronto quando:** um adiamento real de um edital marcado chega no Telegram.
 
 ---
 

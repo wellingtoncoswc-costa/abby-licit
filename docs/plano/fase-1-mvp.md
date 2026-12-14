@@ -1,6 +1,6 @@
 # Fase 1: MVP
 
-O MVP entrega a busca diária no PNCP e nos diários oficiais de Itabela e cidades próximas, o casamento por CNAE, o ranking com motivo, a ficha resumida e o resumo diário no WhatsApp. Ele termina quando, por duas semanas seguidas, a maioria dos editais do topo for marcada como relevante.
+O MVP entrega a busca diária no PNCP e nos diários oficiais de Itabela e cidades próximas, o casamento por CNAE, o ranking com motivo, a ficha resumida e o resumo diário no Telegram. Ele termina quando, por duas semanas seguidas, a maioria dos editais do topo for marcada como relevante.
 
 Cada tarefa tem: objetivo, contexto, passos por arquivo, testes e "pronto quando". Leia `CLAUDE.md` e `00-visao-geral.md` antes.
 
@@ -21,7 +21,7 @@ Cada tarefa tem: objetivo, contexto, passos por arquivo, testes e "pronto quando
 1. `package.json` da raiz: `"workspaces": ["apps/*", "packages/*"]`; scripts `dev` (roda os três apps em paralelo, por exemplo com `concurrently`), `test`, `typecheck`, `lint`, `format`, `db:migrate`, `db:seed`, `spike` (mantido).
 2. `tsconfig.base.json` com as opções atuais do `tsconfig.json`; cada pacote tem seu `tsconfig.json` que estende a base. Referências de projeto entre `core`, `db` e os apps.
 3. Esqueleto de cada pacote com `package.json`, `src/index.ts` e um teste trivial. Nomes: `@abby-licit/core`, `@abby-licit/db`, `@abby-licit/api`, `@abby-licit/worker`, `@abby-licit/web`.
-4. `packages/core/src/config.ts`: leitura das variáveis de ambiente com zod (`DATABASE_URL`, `REDIS_URL`, `S3_*`, `ANTHROPIC_API_KEY`, `IA_MODELO_TRIAGEM`, `IA_MODELO_LEITURA`, `ABBYCHAT_URL`, `ABBYCHAT_SEGREDO`, `SESSAO_SEGREDO`, `FUSO=America/Bahia`). Falha cedo com mensagem clara quando falta algo obrigatório.
+4. `packages/core/src/config.ts`: leitura das variáveis de ambiente com zod (`DATABASE_URL`, `REDIS_URL`, `S3_*`, `ANTHROPIC_API_KEY`, `IA_MODELO_TRIAGEM`, `IA_MODELO_LEITURA`, `TELEGRAM_BOT_TOKEN`, `SESSAO_SEGREDO`, `FUSO=America/Bahia`). Falha cedo com mensagem clara quando falta algo obrigatório.
 5. `.env.example` com todas as variáveis e valores de exemplo, nunca reais.
 6. `docker-compose.dev.yml`: `pgvector/pgvector:pg16`, `redis:7`, `minio/minio` com bucket `abby-licit` criado na subida.
 7. eslint (flat config, typescript-eslint) e prettier; `npm run lint` passa no código atual.
@@ -91,7 +91,7 @@ Cada tarefa tem: objetivo, contexto, passos por arquivo, testes e "pronto quando
 | Contexto | |
 | --- | --- |
 | Depende de | T03 |
-| Campos | CNAEs e termos, porte, cidade base e raio, faixa de valor, órgãos (esferas e tipos), modalidades, diários oficiais, portais, pesos do ranking, alertas (limite, horário do resumo, WhatsApp de destino), teto de custo da IA |
+| Campos | CNAEs e termos, porte, cidade base e raio, faixa de valor, órgãos (esferas e tipos), modalidades, diários oficiais, portais, pesos do ranking, alertas (limite, horário do resumo, chat do Telegram), teto de custo da IA |
 
 **Passos**
 
@@ -391,53 +391,39 @@ O site do diário de Itabela (`diario.io.org.br/349`) proíbe robôs no `robots.
 
 ---
 
-## T17. Alertas no Abby Licit
+## T17. Alertas pelo Telegram
 
-**Objetivo:** montar e enviar o resumo diário e os alertas imediatos pelo AbbyChat, e receber os comandos de resposta.
+**Objetivo:** montar e enviar o resumo diário e os alertas imediatos por um bot do Telegram, e receber os comandos de resposta.
 
 | Contexto | |
 | --- | --- |
-| Depende de | T12; contrato combinado com a T18 |
-| Modelos | resumo diário, alerta imediato, dispensa nova, aviso do sistema (nomes vindos da configuração, depois de aprovados pela Meta) |
+| Depende de | T12 |
+| Mudança de plano | em 2026-12-14 o canal deixou de ser o AbbyChat (WhatsApp, modelos da Meta) e passou a ser um bot do Telegram. A T18 deixou de existir |
 
-**Contrato com o AbbyChat**
+**Canal**
 
-- Envio: `POST {ABBYCHAT_URL}/integracoes/abby-licit/mensagens` com corpo `{ idempotencia, destino, modelo, idioma: "pt_BR", parametros: string[], texto_livre? }`. Cabeçalhos `X-Abby-Timestamp` e `X-Abby-Assinatura` (HMAC-SHA256 de `timestamp + "." + corpo` com `ABBYCHAT_SEGREDO`). Resposta `{ id, situacao }`.
-- Comandos: o AbbyChat encaminha as mensagens do número de destino que começam com uma palavra de comando para `POST {API}/webhooks/abbychat` com a mesma assinatura e corpo `{ de, texto, recebido_em }`. O Abby Licit responde com `{ resposta }`, que o AbbyChat envia como texto livre (dentro da janela de 24 horas).
-- O caminho exato da rota do lado AbbyChat é decidido na T18; registre em `decisoes.md`.
+- Bot API do Telegram, `https://api.telegram.org/bot<token>/<método>`, só por HTTPS de saída. Token em `TELEGRAM_BOT_TOKEN`; o chat de destino fica em `configuracao.telegram_chat_id`. Sem token ou sem chat, nada é enviado.
+- Não há modelos aprovados nem janela de 24 horas: o texto é livre, em HTML do Telegram (`<b>`, `<code>`).
+- Comandos por long polling (`getUpdates`) no `worker`, sem webhook e sem domínio público. Só o chat configurado manda comandos; `/start` de qualquer chat devolve o id dele, para colar em Configurações.
+- O token vai na URL das chamadas, então nenhuma mensagem de erro nem log pode citar a URL.
 
 **Passos**
 
-1. `packages/core/src/alertas/montar.ts`: textos e parâmetros de cada modelo. Resumo: os 5 melhores editais novos desde o último resumo, cada um com número, nota, órgão, cidade, valor e data. Imediato e dispensa: um edital. Sem dados que não estejam no edital.
-2. `packages/core/src/alertas/abbychat.ts`: cliente HTTP com assinatura, idempotência e novas tentativas.
-3. `apps/worker/src/jobs/alertas.ts`: resumo no `hora_resumo` (fuso `America/Bahia`), imediato quando enfileirado pelo ranking, prazo chegando (3 dias e 1 dia antes do encerramento dos editais marcados como "serve"). Grava `alerta`. Nunca reenviar o mesmo edital no mesmo tipo de alerta.
-4. `apps/api/src/rotas/webhook-abbychat.ts`: valida assinatura e janela de tempo de 5 minutos, aceita só o número de destino configurado, interpreta `detalhes N`, `descartar N`, `serve N`, `ajuda`. N é o número do edital no último resumo enviado.
-5. Sem os modelos aprovados, o envio fica desligado por configuração e o painel mostra o resumo do dia.
+1. `packages/core/src/alertas/montar.ts`: texto de cada tipo. Resumo: os 5 melhores editais novos desde o último resumo, com nota de corte ou mais, cada um com número, nota, órgão, cidade, valor e data. Imediato, dispensa e prazo: um edital. Sem dados que não estejam no edital.
+2. `packages/core/src/alertas/telegram.ts`: cliente HTTP com novas tentativas (429 pelo `retry_after`, 5xx e rede com espera crescente) e timeout.
+3. `apps/worker/src/jobs/alertas.ts`: resumo no `hora_resumo` (fuso `America/Bahia`), imediato quando enfileirado pelo ranking, prazo (3 dias e 1 dia antes do encerramento dos editais marcados "serve") e avisos do sistema pendentes. Grava `alerta`. Nunca reenviar o mesmo edital no mesmo tipo de alerta.
+4. `apps/worker/src/jobs/comandos.ts`: interpreta `detalhes N`, `descartar N`, `serve N` e `ajuda` (com ou sem barra). N é o número do edital no último resumo enviado; `descartar` e `serve` gravam `feedback`.
+5. Sem token, a fila `alerta` espera e o painel mostra o resumo do dia (T19).
 
-**Testes:** montagem do resumo; assinatura conferida e recusada; comando com número inexistente responde com ajuda; resumo não repete edital.
+**Testes:** montagem do resumo e escape de HTML; cliente com `fetch` falso (tentativas, token fora das mensagens de erro); comando com número inexistente responde com ajuda; resumo não repete edital; chat estranho não manda comando.
 
-**Pronto quando:** com o AbbyChat da T18 em homologação, o resumo chega no WhatsApp no horário e `descartar 2` muda o painel.
+**Pronto quando:** com o bot configurado, o resumo chega no Telegram no horário e `descartar 2` muda o painel.
 
 ---
 
-## T18. Lado AbbyChat da integração (repositório abby-chat)
+## T18. Cancelada
 
-**Objetivo:** permitir que o AbbyChat envie os modelos de mensagem a pedido do Abby Licit e encaminhe os comandos.
-
-| Contexto | |
-| --- | --- |
-| Repositório | `abby-chat` (Python, FastAPI), não este |
-| Depende de | contrato da T17 |
-
-**Passos**
-
-1. Antes de escrever código, ler como o AbbyChat já envia mensagens pela API oficial do WhatsApp e onde ficam as rotas de integração; seguir o padrão existente.
-2. Rota de envio protegida pela assinatura HMAC do contrato, que chama o envio de modelo já existente.
-3. Encaminhamento: mensagens recebidas do número configurado e que começam com uma palavra de comando vão para o webhook do Abby Licit, e a resposta volta como texto livre. As demais mensagens desse número seguem o fluxo normal do AbbyChat.
-4. Configuração por ambiente: URL do Abby Licit, segredo, número autorizado, palavras de comando.
-5. Testes no padrão do repositório.
-
-**Pronto quando:** em homologação, o Abby Licit envia um resumo e recebe a resposta de um comando, e nenhum cliente do provedor é afetado.
+Era o lado AbbyChat da integração com o WhatsApp. Deixou de existir quando os alertas passaram a sair por um bot do Telegram (ver T17).
 
 ---
 
@@ -486,12 +472,12 @@ O site do diário de Itabela (`diario.io.org.br/349`) proíbe robôs no `robots.
 
 ## T21. Implantação, backup e monitoramento
 
-**Objetivo:** colocar o MVP no servidor do AbbyChat com segurança.
+**Objetivo:** colocar o MVP no servidor com segurança.
 
 | Contexto | |
 | --- | --- |
 | Depende de | todas as anteriores |
-| Servidor | o mesmo do AbbyChat, em projeto Compose separado |
+| Servidor | o da Vips Fibra, em projeto Compose separado |
 
 **Passos**
 
@@ -500,7 +486,7 @@ O site do diário de Itabela (`diario.io.org.br/349`) proíbe robôs no `robots.
 3. `infra/nginx/abby-licit.conf.exemplo`: subdomínio, HTTPS, proxy para api e arquivos do web.
 4. `infra/backup.sh`: `pg_dump` diário compactado, guardado fora do servidor (bucket), com retenção configurável; instrução de restauração testada em `docs/operacao.md`.
 5. Migrações rodam num passo próprio da implantação, antes de subir a api.
-6. Monitoramento: alerta de sistema pelo AbbyChat quando a coleta passa 3 horas sem sucesso, um leitor de diário para, o custo chega a 80% do teto ou um backup falha.
+6. Monitoramento: alerta de sistema pelo Telegram quando a coleta passa 3 horas sem sucesso, um leitor de diário para, o custo chega a 80% do teto ou um backup falha.
 7. `docs/operacao.md`: como implantar, atualizar, ver logs, restaurar backup, trocar segredos.
 
 **Pronto quando:** o sistema roda no servidor por uma semana com coleta, ranking, diários e resumo diário sem intervenção, e um backup foi restaurado numa base de teste.
