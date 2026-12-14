@@ -101,11 +101,11 @@ export function filtrar(
       excluido = true;
       continue;
     }
+    if (!c.incluir.some((t) => contemTermo(texto, t))) continue;
     if (c.exigeCompra && ehServico && !ehCompra) {
       pareceServico = true;
       continue;
     }
-    if (!c.incluir.some((t) => contemTermo(texto, t))) continue;
     if (c.tipo === "servico_presencial" && !perfil.atendeFora && !regiao.naRegiao) {
       foraDaRegiao = true;
       continue;
