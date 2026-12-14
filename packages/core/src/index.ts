@@ -23,3 +23,6 @@ export * from "./diarios/leitor.js";
 export * from "./diarios/recortar.js";
 export * from "./diarios/vincular.js";
 export * from "./ia/prompts/aviso-diario.js";
+export * from "./alertas/telegram.js";
+export * from "./alertas/montar.js";
+export * from "./alertas/comandos.js";

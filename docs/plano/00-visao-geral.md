@@ -4,7 +4,7 @@ O sistema é construído em quatro fases, e cada fase é uma lista de tarefas nu
 
 | Arquivo | Fase | Tarefas |
 | --- | --- | --- |
-| `fase-1-mvp.md` | 1. MVP: busca, ranking, ficha resumida, diários oficiais, alertas no WhatsApp | T01 a T21 |
+| `fase-1-mvp.md` | 1. MVP: busca, ranking, ficha resumida, diários oficiais, alertas no Telegram | T01 a T21 |
 | `fase-2-preparacao.md` | 2. Preparação: pasta de documentos, ficha completa, Querido Diário, retificações, semelhança | T22 a T30 |
 | `fase-3-proposta.md` | 3. Proposta: itens, preço, fornecedores, cotações, documentos gerados, histórico de preços | T31 a T40 |
 | `fase-4-produto.md` | 4. Produto (opcional): várias empresas, planos, cobrança | T41 a T47 |
@@ -33,12 +33,13 @@ Leia CLAUDE.md e docs/plano/00-visao-geral.md. Implemente a tarefa T01 de docs/p
   PNCP (API) ───►│              │        │                    │
                  │  apps/worker │──────► │ PostgreSQL+pgvector│◄──── apps/api ◄──── apps/web (painel)
   Diários   ───► │  (BullMQ)    │        │ + armazenamento S3 │        │
-  oficiais       │              │        └────────────────────┘        │ webhook comandos
-                 └──────┬───────┘                                      │
-                        │ alertas (HTTP + HMAC)                        │
-                        ▼                                              │
-                 ┌──────────────┐   WhatsApp (API oficial, modelos)    │
-                 │   AbbyChat   │◄─────────────────────────────────────┘
+  oficiais       │              │        └────────────────────┘
+                 └──────┬───────┘
+                        │ alertas e comandos (Bot API do Telegram, HTTPS)
+                        ▼
+                 ┌──────────────┐
+                 │ Bot do       │
+                 │ Telegram     │
                  └──────────────┘
 ```
 
@@ -49,7 +50,7 @@ Fluxo de um edital do PNCP:
 3. `classificacao` busca os itens quando o objeto é genérico, chama a IA pelo cliente central e grava `classificacao`.
 4. `ranking` calcula a nota por empresa e grava `ranking`, ou manda para descartados com o motivo.
 5. `ficha` roda para quem passa do corte: baixa edital e termo de referência, extrai texto, OCR se for imagem, IA preenche a ficha com páginas.
-6. `alertas` monta o resumo diário e os alertas imediatos e chama o AbbyChat.
+6. `alertas` monta o resumo diário e os alertas imediatos e envia pelo bot do Telegram. O próprio `worker` recebe os comandos de resposta (`detalhes N`, `serve N`, `descartar N`) por long polling.
 
 Diários oficiais entram no passo 1 por outro caminho (leitor do formato do diário, recorte dos atos, extração do aviso pela IA) e seguem do passo 2 em diante igual.
 
@@ -57,14 +58,14 @@ Diários oficiais entram no passo 1 por outro caminho (leitor do formato do diá
 
 | Processo | O que roda | Escala |
 | --- | --- | --- |
-| `api` | Fastify, sessão de login, rotas do painel, webhook do AbbyChat | 1 instância |
+| `api` | Fastify, sessão de login, rotas do painel | 1 instância |
 | `worker` | Filas BullMQ e jobs agendados | 1 instância; concorrência por fila configurável |
 | `web` | Build estático do React, servido pelo Nginx | — |
 | `postgres` | PostgreSQL 16 + pgvector | container próprio do Abby Licit |
 | `redis` | filas | container próprio |
 | armazenamento | MinIO no desenvolvimento; em produção, MinIO local ou Cloudflare R2 | — |
 
-Produção roda no mesmo servidor do AbbyChat, num projeto Docker Compose separado (`infra/docker-compose.prod.yml`), atrás do Nginx que já existe, num subdomínio próprio com HTTPS. O Abby Licit não usa o banco do AbbyChat.
+Produção roda no servidor da Vips Fibra, num projeto Docker Compose separado (`infra/docker-compose.prod.yml`), atrás do Nginx, num subdomínio próprio com HTTPS. O Abby Licit tem banco próprio e não depende do AbbyChat.
 
 ### Pacotes
 
@@ -89,7 +90,7 @@ Tudo que é da empresa leva `empresa_id`. Tudo que vem de fora (editais, itens, 
 | `usuario_empresa` | usuario_id, empresa_id, papel (`dono`, `membro`) | único(usuario_id, empresa_id) |
 | `empresa_cnae` | id, empresa_id, codigo, descricao, principal, tipo (`servico_presencial`, `servico_remoto`, `equipamento`), exige_compra | único(empresa_id, codigo) |
 | `cnae_termo` | id, empresa_cnae_id, termo (normalizado), tipo (`incluir`, `excluir`), origem (`manual`, `feedback`, `seed`), ativo | único(empresa_cnae_id, termo, tipo) |
-| `configuracao` | empresa_id (PK), pesos (jsonb), corte_ficha, limite_alerta_imediato, hora_resumo, whatsapp_destino, modalidades (int[]), esferas (text[]), tipos_orgao (text[]), teto_me_epp, teto_custo_ia_dia, intervalo_dispensas_min | |
+| `configuracao` | empresa_id (PK), pesos (jsonb), corte_ficha, limite_alerta_imediato, hora_resumo, telegram_chat_id, modalidades (int[]), esferas (text[]), tipos_orgao (text[]), teto_me_epp, teto_custo_ia_dia, intervalo_dispensas_min | |
 | `municipio` | codigo_ibge (PK), nome, uf, latitude, longitude, populacao | índice(uf) |
 | `fonte_diario` | id, empresa_id, municipio_ibge, url, formato, ativo, ultima_edicao_em, ultima_leitura_em, falhas_seguidas | |
 | `orgao` | id, cnpj, razao_social, esfera (`F`, `E`, `M`, `D`), poder, tipo (`prefeitura`, `camara`, `autarquia`, `estado`, `federal`, `outro`), municipio_ibge, uf | único(cnpj) |
@@ -103,7 +104,7 @@ Tudo que é da empresa leva `empresa_id`. Tudo que vem de fora (editais, itens, 
 | `ficha` | id, edital_id, nivel (`resumida`, `completa`), dados (jsonb com página por campo), modelo, chamada_ia_id | único(edital_id, nivel) |
 | `feedback` | id, edital_id, empresa_id, usuario_id, valor (`serve`, `nao_serve`, `descartado`), observacao | |
 | `sugestao_termo` | id, empresa_cnae_id, termo, tipo, evidencias (int), situacao (`pendente`, `aceita`, `recusada`) | |
-| `alerta` | id, empresa_id, tipo (`resumo`, `imediato`, `dispensa`, `prazo`, `sistema`), editais (int[]), modelo_whatsapp, payload (jsonb), situacao (`pendente`, `enviado`, `falhou`), erro, enviado_em | |
+| `alerta` | id, empresa_id, tipo (`resumo`, `imediato`, `dispensa`, `prazo`, `sistema`), editais (int[]), payload (jsonb), situacao (`pendente`, `enviado`, `falhou`), erro, enviado_em | |
 | `chamada_ia` | id, empresa_id, finalidade (`classificacao`, `ficha`, `diario`, `documento`, `cotacao`, `proposta`), modelo, tokens_entrada, tokens_saida, tokens_cache, custo_usd, duracao_ms, sucesso, erro | índice(criado_em) |
 | `execucao_coleta` | id, fonte, tipo_job, parametros (jsonb), paginas, novos, atualizados, falhas (jsonb), duracao_ms, sucesso | |
 
@@ -121,14 +122,14 @@ Tudo que é da empresa leva `empresa_id`. Tudo que vem de fora (editais, itens, 
 | B. Coleta | T06 cliente PNCP, T07 jobs de coleta, T08 órgãos e região | T02, T06 → T07; T05 → T08 |
 | C. Decisão | T09 filtro, T10 cliente de IA e custo, T11 classificação, T12 ranking, T13 ficha resumida | T07 → T09; T10 → T11; T09, T11 → T12; T12 → T13 |
 | D. Diários | T14 estrutura de leitores, T15 levantamento e leitor de Itabela, T16 leitores das cidades próximas | T09 → T14 → T15 → T16 |
-| E. Saídas | T17 alertas no Abby Licit, T18 lado AbbyChat, T19 painel, T20 feedback | T12 → T17; T17 ↔ T18; T12, T13 → T19 → T20 |
+| E. Saídas | T17 alertas pelo Telegram, T19 painel, T20 feedback | T12 → T17; T12, T13 → T19 → T20 |
 | F. Produção | T21 implantação, backup e monitoramento | T07 em diante; termina o MVP |
 
 O bloco D pode correr em paralelo com o bloco E depois da T12.
 
 ## Decisões já tomadas
 
-- TypeScript em todo o Abby Licit, como o spike. O AbbyChat é Python com FastAPI; a integração entre os dois é por HTTP, e a T18 é a única tarefa no repositório do AbbyChat.
+- TypeScript em todo o Abby Licit, como o spike. Os alertas saem pela Bot API do Telegram (HTTPS), sem nenhum outro repositório envolvido.
 - Modelo menor para triagem e extração de avisos; modelo maior para ficha e, na fase 3, proposta. Os nomes dos modelos vêm do ambiente.
 - Coleta de publicadas pode usar a Message Batches API da Anthropic para a triagem que não é urgente, porque custa menos; dispensas sempre em chamada direta, porque o prazo é curto. A T11 implementa os dois caminhos atrás de uma configuração.
 - Prompt caching no prompt de sistema da triagem (lista de CNAEs e regras), que se repete em toda chamada.
@@ -154,9 +155,8 @@ Registre cada decisão em `docs/plano/decisoes.md` com data e motivo.
 | Raio em km e lista de cidades próximas | T08, T15, T16 |
 | Endereço do diário oficial de cada cidade, se já souber | T15, T16 |
 | Chave da API do Claude com limite de gasto mensal | T10 |
-| Modelos de mensagem aprovados pela Meta no número do AbbyChat (resumo diário, alerta imediato, dispensa nova, aviso do sistema) | T17, T18 |
-| Segredo compartilhado entre Abby Licit e AbbyChat, gerado na implantação | T17, T18 |
-| Subdomínio com HTTPS no servidor do AbbyChat | T21 |
+| Bot do Telegram criado no @BotFather: o token vai em `TELEGRAM_BOT_TOKEN` e o id do chat em Configurações | T17 |
+| Subdomínio com HTTPS no servidor (o painel; os alertas não precisam dele) | T21 |
 | Uso diário com "serve" e "não serve" por duas semanas | Critério de saída do MVP |
 
 ## Arquivos de acompanhamento

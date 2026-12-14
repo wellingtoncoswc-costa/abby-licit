@@ -2,6 +2,8 @@ import { Worker } from "bullmq";
 import { ClientePncp, criarArmazenamentoS3, criarSdk, lerConfig } from "@abby-licit/core";
 import { criarArmazemIa, criarDb } from "@abby-licit/db";
 import { classificarEdital, recolherLotes } from "./jobs/classificacao.js";
+import { alertaImediato, avisosDePrazo, avisosDoSistema, resumoDiario } from "./jobs/alertas.js";
+import { ouvirComandos } from "./jobs/comandos.js";
 import { lerTodasAsFontes } from "./jobs/diario.js";
 import { gerarFicha } from "./jobs/ficha.js";
 import { calcularEdital, recalcularDesatualizados } from "./jobs/ranking.js";
@@ -77,6 +79,25 @@ if (config.ANTHROPIC_API_KEY) {
     ),
   );
 } else console.warn("ANTHROPIC_API_KEY ausente: a classificação por IA não roda.");
+// Sem token do bot não há alerta: a fila `alerta` fica esperando, e os jobs não se perdem.
+const parar = new AbortController();
+if (config.TELEGRAM_BOT_TOKEN) {
+  const telegram = { token: config.TELEGRAM_BOT_TOKEN };
+  const depsAlertas = { db, telegram, log: console.log };
+  workers.push(
+    new Worker(
+      FILAS.alerta,
+      async (job) => {
+        if (job.name === "resumo") return resumoDiario(depsAlertas, (job.data as { empresaId: number }).empresaId);
+        if (job.name === "prazos") return avisosDePrazo(depsAlertas);
+        if (job.name === "sistema") return avisosDoSistema(depsAlertas);
+        return alertaImediato(depsAlertas, job.data as JobRanking);
+      },
+      { connection, concurrency: 1 },
+    ),
+  );
+  void ouvirComandos({ db, telegram, log: console.log }, parar.signal);
+} else console.warn("TELEGRAM_BOT_TOKEN ausente: os alertas e os comandos do Telegram não rodam.");
 for (const w of workers) {
   w.on("failed", (job, e) => console.error(`[${w.name}] job ${job?.id} falhou: ${e.message}`));
   w.on("completed", (job, r) => console.log(`[${w.name}] job ${job.id}:`, JSON.stringify(r)));
@@ -90,6 +111,7 @@ console.log("Worker no ar: coleta de publicadas (1 h) e de propostas (intervalo 
 /** SIGTERM: para de pegar jobs novos e espera o atual terminar antes de sair. */
 async function encerrar() {
   clearInterval(religar);
+  parar.abort();
   await Promise.all(workers.map((w) => w.close()));
   await Promise.all(Object.values(filas).map((f) => f.close()));
   await pool.end();

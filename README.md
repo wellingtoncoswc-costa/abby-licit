@@ -1,6 +1,6 @@
 # Abby Licit
 
-Sistema de busca de licitações e dispensas de órgãos públicos de todo o Brasil, com casamento por CNAE, ranking e alertas no WhatsApp. O plano está em `docs/plano/` e as regras de trabalho em `CLAUDE.md`; o andamento fica em `docs/plano/progresso.md`.
+Sistema de busca de licitações e dispensas de órgãos públicos de todo o Brasil, com casamento por CNAE, ranking e alertas no Telegram. O plano está em `docs/plano/` e as regras de trabalho em `CLAUDE.md`; o andamento fica em `docs/plano/progresso.md`.
 
 ## Estrutura e comandos
 

@@ -4,7 +4,7 @@ Instruções permanentes para o Claude Code neste repositório. Leia este arquiv
 
 ## O que é o sistema
 
-Abby Licit busca licitações e dispensas de todos os órgãos públicos do Brasil (prefeituras, câmaras, autarquias, estados e órgãos federais), casa cada edital com os CNAEs da empresa, dá uma nota de 0 a 100 com o motivo, resume o edital com IA e avisa no WhatsApp pelo AbbyChat. Nas fases seguintes, guarda os documentos de habilitação e monta a proposta de preço.
+Abby Licit busca licitações e dispensas de todos os órgãos públicos do Brasil (prefeituras, câmaras, autarquias, estados e órgãos federais), casa cada edital com os CNAEs da empresa, dá uma nota de 0 a 100 com o motivo, resume o edital com IA e avisa no Telegram por um bot. Nas fases seguintes, guarda os documentos de habilitação e monta a proposta de preço.
 
 É uma ferramenta de uso próprio de uma microempresa de informática de Itabela (BA). O banco já nasce com a entidade `empresa` para permitir várias empresas na fase 4.
 
@@ -26,7 +26,7 @@ Em todo o desenvolvimento deste repositório, o Claude Code usa sempre as skills
 5. Marque a tarefa em `docs/plano/progresso.md` com a data e uma linha do que foi feito.
 6. Uma tarefa por branch e por pull request. Branch: `tNN-descricao-curta`. Título do PR: `TNN: descrição`.
 
-Se uma tarefa depender de algo que só o Wellington pode fornecer (chave de API, endereço de diário, modelo de WhatsApp aprovado), implemente com configuração por variável de ambiente ou pela tela de configurações, deixe um valor de exemplo em `.env.example` e registre a pendência no PR. Não invente valores reais.
+Se uma tarefa depender de algo que só o Wellington pode fornecer (chave de API, endereço de diário, token do bot do Telegram), implemente com configuração por variável de ambiente ou pela tela de configurações, deixe um valor de exemplo em `.env.example` e registre a pendência no PR. Não invente valores reais.
 
 ## Stack e comandos
 

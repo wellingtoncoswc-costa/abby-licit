@@ -43,6 +43,20 @@
       "when": 1797249867137,
       "tag": "0005_vigilancia_diarios",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797251479024,
+      "tag": "0006_telegram_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797251493347,
+      "tag": "0007_sem_whatsapp",
+      "breakpoints": true
     }
   ]
 }

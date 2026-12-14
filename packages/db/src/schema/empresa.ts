@@ -118,7 +118,8 @@ export const configuracao = pgTable("configuracao", {
   corteFicha: integer("corte_ficha").notNull().default(60),
   limiteAlertaImediato: integer("limite_alerta_imediato").notNull().default(80),
   horaResumo: text("hora_resumo").notNull().default("07:30"),
-  whatsappDestino: text("whatsapp_destino"),
+  // Chat do Telegram que recebe os alertas e pode mandar comandos; sem ele, nada é enviado.
+  telegramChatId: text("telegram_chat_id"),
   modalidades: integer("modalidades").array().notNull().default([4, 6, 8, 12]),
   esferas: text("esferas").array().notNull().default(["F", "E", "M", "D"]),
   tiposOrgao: text("tipos_orgao")

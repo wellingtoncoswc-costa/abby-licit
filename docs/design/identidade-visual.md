@@ -237,6 +237,6 @@ Destinos do trilho: Editais, Marcados, Pasta (fase 2), Propostas (fase 3), Saúd
 
 **`<head>`:** Google Fonts (Onest e JetBrains Mono), `rel="icon"` → `/favicon.png`, `apple-touch-icon` → `/apple-touch-icon.png`, `mask-icon` com a cor `#0E6B5C`, `<meta name="theme-color" content="#0E6B5C">`, `<title>abby licit</title>`.
 
-## Mensagens no WhatsApp
+## Mensagens no Telegram
 
-Os alertas saem pelo número do AbbyChat, então o texto se apresenta como **abby licit** (em minúsculas) na primeira linha do modelo, para não confundir com o atendimento. Sem emoji de martelo ou de dinheiro. Os emojis ficam restritos aos de status: ✅ confirmação, ⚠️ prazo curto ou alerta do sistema, ⚡ dispensa nova, 📅 prazo chegando.
+Os alertas saem pelo bot do Telegram, e o texto se apresenta como **abby licit** (em negrito e minúsculas) na primeira linha, como em `packages/core/src/alertas/montar.ts`. Sem emoji de martelo ou de dinheiro. Os emojis ficam restritos aos de status: ✅ confirmação, ⚠️ prazo curto ou alerta do sistema, ⚡ dispensa nova, 📅 prazo chegando.

@@ -20,8 +20,8 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T14 (2026-12-14) Estrutura dos leitores de diários: `LeitorDiario` e registro por formato, recorte de atos, prompt do aviso, job `diario` (edição → atos → IA → edital `diario` → triagem), vínculo com o PNCP, vigilância por falhas e dias sem edição (migração `0005`)
 - [ ] T15 Levantamento e leitor do diário de Itabela — **parada em 2026-12-14**: o diário fica em `diario.io.org.br/349`, cujo `robots.txt` veda agentes automatizados (ver `docs/diarios/itabela.md`)
 - [ ] T16 Leitores das cidades próximas
-- [ ] T17 Alertas no Abby Licit
-- [ ] T18 Lado AbbyChat da integração (repositório abby-chat)
+- [x] T17 (2026-12-14) Alertas pelo Telegram (no lugar do AbbyChat): cliente da Bot API, textos, jobs de resumo, imediato, prazo e sistema, comandos por polling (migrações `0006` e `0007`)
+- [x] T18 (2026-12-14) Cancelada: os alertas saem pelo Telegram, sem integração com o AbbyChat
 - [ ] T19 Painel
 - [ ] T20 Feedback ajusta os termos
 - [ ] T21 Implantação, backup e monitoramento
@@ -82,4 +82,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T14: o diário não traz CNPJ, então o órgão do diário é gravado com a chave `diario:<ibge>:<nome>` no lugar do CNPJ (coluna `orgao.cnpj`). Com o aviso, `data_encerramento` recebe a data de abertura até a ficha achar o encerramento.
 - T14: os limites de vigilância estão em `configuracao` (`diario_falhas_max` = 3, `diario_dias_sem_edicao` = 5), sem tela ainda. A leitura de diário usa `IA_MODELO_TRIAGEM`; retificação e adiamento são recortados como atos mas não vão para a IA (T30).
 - T14: o ranking de um edital de diário vinculado ao PNCP não é calculado (só o do PNCP); "mostra as duas fontes" fica para o painel (T19).
-- Wellington (T15): o diário de Itabela (`diario.io.org.br`, `robots.txt` veda robôs) e o portal de transparência (`transparencia.itabela.ba.gov.br`, API `sai2.io.org.br` com token OAuth e reCAPTCHA) são da mesma plataforma e estão fora do alcance de um leitor automático. Resta pedir autorização à plataforma (`io.org.br`) ou à prefeitura, ou ficar só com o PNCP. Sem isso, a T16 também deve conferir o `robots.txt` de cada cidade antes de implementar.
+- Wellington (T17): criar o bot no @BotFather, pôr o token em `TELEGRAM_BOT_TOKEN` (`.env`, nunca no repositório), mandar `/start` ao bot para ver o id do chat e colar em Configurações > Alertas. Sem isso, nenhum alerta sai. O worker em produção precisa de saída HTTPS para `api.telegram.org`.
+- T17: os comandos usam long polling com o `offset` só na memória; depois de um reinício, o último comando pode ser tratado de novo (`serve` e `descartar` são idempotentes). Dois workers ao mesmo tempo disputariam o polling (HTTP 409 no Telegram): manter 1 instância.
+- T17: `alerta.modelo_whatsapp` e `configuracao.whatsapp_destino` foram apagados (nunca houve envio por WhatsApp). O ranking continua pedindo alerta imediato também para dispensa com nota baixa; o resumo só lista nota >= `corte_ficha`.
+- T17: o aviso de prazo olha só editais marcados "serve" pelo comando (a tela de feedback é a T20) e calcula os dias em dias corridos, de hora em hora; um edital marcado a menos de 1 dia do encerramento só avisa "1 dia".

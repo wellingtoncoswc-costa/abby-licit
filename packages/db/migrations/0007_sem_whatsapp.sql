@@ -1,0 +1,1 @@
+ALTER TABLE "configuracao" DROP COLUMN "whatsapp_destino";
