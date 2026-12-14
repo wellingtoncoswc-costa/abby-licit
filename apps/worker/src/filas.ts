@@ -6,6 +6,8 @@ export const FILAS = {
   triagem: "triagem",
   classificacao: "classificacao",
   ranking: "ranking",
+  ficha: "ficha",
+  alerta: "alerta",
 } as const;
 
 /** Converte REDIS_URL nas opções do BullMQ (que exige `maxRetriesPerRequest: null` nos workers). */
@@ -35,6 +37,8 @@ export function criarFilas(connection: ConnectionOptions) {
     triagem: nova(FILAS.triagem),
     classificacao: nova(FILAS.classificacao),
     ranking: nova(FILAS.ranking),
+    ficha: nova(FILAS.ficha),
+    alerta: nova(FILAS.alerta),
   };
 }
 export type Filas = ReturnType<typeof criarFilas>;
@@ -61,10 +65,18 @@ export interface JobRanking {
   empresaId: number;
 }
 
-/** A T12 cria o consumidor. */
 export async function enfileirarRanking(filas: Pick<Filas, "ranking">, itens: JobRanking[]) {
   if (itens.length === 0) return;
   await filas.ranking.addBulk(itens.map((d) => ({ name: "ranking", data: d })));
+}
+
+/** Sem consumidor até a T13 (ficha) e a T17 (alerta). Um job por edital e empresa: recalcular o ranking não repete. */
+export async function enfileirarFicha(filas: Pick<Filas, "ficha">, j: JobRanking) {
+  await filas.ficha.add("ficha", j, { jobId: `ficha-${j.editalId}-${j.empresaId}` });
+}
+
+export async function enfileirarAlerta(filas: Pick<Filas, "alerta">, j: JobRanking & { nota: number }) {
+  await filas.alerta.add("alerta", j, { jobId: `alerta-${j.editalId}-${j.empresaId}` });
 }
 
 export interface JobTriagem {

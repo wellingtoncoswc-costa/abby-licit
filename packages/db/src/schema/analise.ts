@@ -43,7 +43,7 @@ export const ranking = pgTable(
   {
     ...editalEmpresa,
     nota: numeric("nota", { precision: 5, scale: 2 }).notNull(),
-    criterios: jsonb("criterios").$type<Record<string, { nota: number; motivo: string }>>().notNull(),
+    criterios: jsonb("criterios").$type<Record<string, { nota: number; motivo: string; alerta?: boolean; ignorado?: boolean }>>().notNull(),
     eliminado: boolean("eliminado").notNull().default(false),
     motivoEliminacao: text("motivo_eliminacao"),
     calculadoEm: timestamp("calculado_em", { withTimezone: true }).notNull().defaultNow(),

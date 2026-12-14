@@ -1,5 +1,6 @@
 import {
   chamar,
+  diasUteisAte,
   enviarLote,
   ErroTetoIa,
   esquemaClassificacao,
@@ -39,18 +40,8 @@ export interface DepsClassificacao {
   agora?: () => Date;
 }
 
+export { diasUteisAte };
 export type EstadoClassificacao = "ignorado" | "reaproveitada" | "classificada" | "em-lote" | "adiado";
-
-/** Dias úteis (seg a sex, sem feriados) entre `de` e `ate`, contando o dia de `ate`. */
-export function diasUteisAte(de: Date, ate: Date): number {
-  if (ate <= de) return 0;
-  let n = 0;
-  for (let t = de.getTime() + DIA_MS; t < ate.getTime() + DIA_MS; t += DIA_MS) {
-    const dia = new Date(t - BAHIA_MS).getUTCDay();
-    if (dia !== 0 && dia !== 6) n++;
-  }
-  return n;
-}
 
 /** Dispensa, ou encerramento em até 3 dias úteis: não espera o lote (que leva até 24 h). */
 export function ehUrgente(modalidade: number | null, encerramento: Date | null, agora: Date) {

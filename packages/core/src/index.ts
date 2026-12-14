@@ -15,3 +15,4 @@ export { calcularCusto, DATA_TABELA_PRECOS, PRECOS } from "./ia/precos.js";
 export { criarSdk, type SdkIa } from "./ia/sdk.js";
 export type { ArmazemIa, RegistroChamada } from "./ia/armazem.js";
 export * from "./ia/prompts/classificacao.js";
+export * from "./ranking/index.js";

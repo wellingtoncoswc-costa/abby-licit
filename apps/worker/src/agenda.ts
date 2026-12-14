@@ -22,4 +22,7 @@ export async function registrarAgenda(filas: Filas, db: Db) {
   );
   // Lotes da IA ficam prontos em até 24 h; a leitura é barata e só toca os pendentes.
   await filas.classificacao.upsertJobScheduler("recolher-lotes", { every: 15 * MIN }, { name: "recolher-lotes", data: {} });
+  // Mudou peso, teto ou faixa na configuração? Os rankings calculados antes dela são refeitos.
+  // ponytail: sondagem a cada 10 min; a API pode enfileirar "recalcular" direto se precisar de efeito imediato.
+  await filas.ranking.upsertJobScheduler("recalcular-rankings", { every: 10 * MIN }, { name: "recalcular", data: {} });
 }
