@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 import type { EntradaRanking } from "@abby-licit/core";
 import type { Db } from "../cliente.js";
-import { classificacao, configuracao, edital, editalItem, empresa, empresaCnae, execucaoColeta, municipio, ranking } from "../schema/index.js";
+import { classificacao, configuracao, edital, editalItem, empresa, empresaCnae, execucaoColeta, ficha, municipio, ranking } from "../schema/index.js";
 
 export type ClassificacaoNova = typeof classificacao.$inferInsert;
 export type RankingNovo = typeof ranking.$inferInsert;
@@ -75,6 +75,8 @@ export async function dadosParaRanking(db: Db, editalId: number, empresaId: numb
   if (!linha || !emp || !cl) return null;
   const itens = await db.select({ beneficioMeEpp: editalItem.beneficioMeEpp }).from(editalItem).where(eq(editalItem.editalId, editalId));
   const cnaes = await db.select({ codigo: empresaCnae.codigo, tipo: empresaCnae.tipo }).from(empresaCnae).where(eq(empresaCnae.empresaId, empresaId));
+  const [fi] = await db.select({ dados: ficha.dados }).from(ficha).where(and(eq(ficha.editalId, editalId), eq(ficha.nivel, "resumida")));
+  const visita = (fi?.dados as { exigencias?: { visita_tecnica?: { obrigatoria?: boolean } | null } } | undefined)?.exigencias?.visita_tecnica;
   const { e, m } = linha;
   const { e: eEmp, c, m: base } = emp;
   const entrada: EntradaRanking = {
@@ -97,6 +99,7 @@ export async function dadosParaRanking(db: Db, editalId: number, empresaId: numb
       tipoCnae: Object.fromEntries(cnaes.map((x) => [x.codigo, x.tipo])),
     },
     config: { pesos: c.pesos, tetoMeEpp: c.tetoMeEpp, faixasFrete: c.faixasFrete },
+    visitaTecnicaObrigatoria: visita?.obrigatoria === true,
   };
   return { entrada, modalidade: e.modalidade, corteFicha: c.corteFicha, limiteAlertaImediato: c.limiteAlertaImediato };
 }
