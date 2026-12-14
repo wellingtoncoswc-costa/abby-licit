@@ -9,6 +9,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
 } from "drizzle-orm/pg-core";
 import { id, marcas } from "./comum.js";
 import { edital } from "./edital.js";
@@ -74,4 +75,6 @@ export const sugestaoTermo = pgTable("sugestao_termo", {
   evidencias: integer("evidencias").notNull().default(0),
   situacao: situacaoSugestaoEnum("situacao").notNull().default("pendente"),
   ...marcas,
-});
+},
+// Um termo sugerido uma vez só por CNAE: o recusado fica registrado e não volta.
+(t) => [unique().on(t.empresaCnaeId, t.termo, t.tipo)]);
