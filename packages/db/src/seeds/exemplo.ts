@@ -1,6 +1,6 @@
 import { CNAES_EXEMPLO } from "@abby-licit/core";
 import type { Db } from "../cliente.js";
-import { cnaeTermo, configuracao, empresa, empresaCnae } from "../schema/index.js";
+import { cnaeTermo, configuracao, empresa, empresaCnae, fonteDiario } from "../schema/index.js";
 
 const ITABELA_IBGE = 2914653;
 const NOME = "Empresa de exemplo";
@@ -17,6 +17,14 @@ export async function semearExemplo(db: Db) {
       .returning({ id: empresa.id });
     const empresaId = e!.id;
     await tx.insert(configuracao).values({ empresaId });
+    // Itabela lê o Portal da Transparência da IMAP pela API (o site do diário proíbe robôs); ver docs/diarios/itabela.md.
+    await tx.insert(fonteDiario).values({
+      empresaId,
+      municipioIbge: ITABELA_IBGE,
+      url: "https://transparencia.itabela.ba.gov.br",
+      formato: "imap-transparencia",
+      codigoOrgao: "1686",
+    });
 
     for (const [i, c] of CNAES_EXEMPLO.entries()) {
       const [cnae] = await tx

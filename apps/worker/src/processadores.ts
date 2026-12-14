@@ -67,7 +67,7 @@ export function criarDepsFicha(
 export function criarDepsDiario(
   db: Db,
   filas: Filas,
-  ia: DepsIa,
+  ia: DepsIa | null,
   modelo: string,
   armazenamento: DepsDiario["armazenamento"],
   log: (m: string) => void = console.log,

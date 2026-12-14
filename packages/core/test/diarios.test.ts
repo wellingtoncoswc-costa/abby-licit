@@ -30,7 +30,8 @@ describe("vínculo com o PNCP", () => {
   ];
 
   it("normaliza o número do processo", () => {
-    expect(chaveProcesso("Processo nº 0123/2026")).toBe("123/26");
+    expect(chaveProcesso("Processo nº 0123/2026")).toEqual({ numero: "123/26", prefixo: "" });
+    expect(chaveProcesso("DISP017/2026")).toEqual({ numero: "17/26", prefixo: "DISP" });
     expect(chaveProcesso("sem número")).toBeNull();
   });
 
@@ -38,6 +39,17 @@ describe("vínculo com o PNCP", () => {
     const aviso = { orgao: "Prefeitura Municipal de Itabela", numeroProcesso: "123/26", objeto: "x", dataAbertura: null };
     expect(acharPar(aviso, pncp)).toBe(1);
     expect(acharPar({ ...aviso, orgao: "Prefeitura de Eunápolis" }, pncp)).toBeNull();
+  });
+
+  it("o mesmo número em modalidades diferentes só vale com objeto parecido", () => {
+    const c = [{ id: 7, orgao: "MUNICIPIO DE ITABELA", numeroProcesso: "PP017/2026", objeto: "Aquisição de merenda escolar", dataAbertura: null }];
+    const disp = { orgao: null, numeroProcesso: "DISP017/2026", objeto: "Videomonitoramento das escolas", dataAbertura: null };
+    expect(acharPar(disp, c)).toBeNull();
+    expect(acharPar({ ...disp, numeroProcesso: "PP017/2026" }, c)).toBe(7);
+    // um dos lados sem prefixo: precisa do objeto parecido
+    const sem = [{ ...c[0]!, numeroProcesso: "17/2026" }];
+    expect(acharPar(disp, sem)).toBeNull();
+    expect(acharPar({ ...disp, objeto: "Aquisição de merenda para escolas" }, sem)).toBe(7);
   });
 
   it("sem número, vale órgão, dia da abertura e objeto parecidos", () => {

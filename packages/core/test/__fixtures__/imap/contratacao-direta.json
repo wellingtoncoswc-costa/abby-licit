@@ -1,0 +1,46 @@
+[
+  {
+    "numeroLicitacao": "DISP019/2026",
+    "numeroProcesso": "DISP019/2026",
+    "dataLicitacao": "2026-12-10T00:00:00",
+    "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA FORNECIMENTO DE PRODUTOS DE PANIFICAÇÃO E CONFEITARIA DESTINADOS ÀS DIVERSAS SECRETARIAS DO MUNICÍPIO DE ITABELA. ",
+    "bit_covid19_lic": false,
+    "tabela": 2,
+    "detalhes": "175465",
+    "modalidade": "Dispensa",
+    "status": "Finalizado"
+  },
+  {
+    "numeroLicitacao": "",
+    "numeroProcesso": "DISP011/2026",
+    "dataLicitacao": "2026-11-06T00:00:00",
+    "objeto": "FORNECIMENTO DE MATERIAIS PARA PREMIAÇÕES E BRINDES",
+    "bit_covid19_lic": false,
+    "tabela": 4,
+    "detalhes": "DISP011/2026",
+    "modalidade": "Dispensa",
+    "status": "Finalizado"
+  },
+  {
+    "numeroLicitacao": "DISP017/2026",
+    "numeroProcesso": "DISP017/2026",
+    "dataLicitacao": "2026-11-04T00:00:00",
+    "objeto": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA A PRESTAÇÃO DE SERVIÇOS TÉCNICOS DE MANUTENÇÃO, INSTALAÇÃO, CONFIGURAÇÃO, ADEQUAÇÃO, INTEGRAÇÃO, TESTES E RESTABELECIMENTO DE SISTEMAS DE VIDEOMONITORAMENTO E ALARME, DESTINADOS AO ATENDIMENTO DAS UNIDADES ESCOLARES DA REDE MUNICIPAL DE ENSINO DO MUNICÍPIO DE ITABELA/BA.",
+    "bit_covid19_lic": false,
+    "tabela": 2,
+    "detalhes": "173174",
+    "modalidade": "Dispensa",
+    "status": "Em Andamento"
+  },
+  {
+    "numeroLicitacao": "INEX017/2026",
+    "numeroProcesso": "INEX017/2026",
+    "dataLicitacao": "2026-10-15T00:00:00",
+    "objeto": "LOCAÇÃO DE 01 (UM), DESTINADO AO FUNCIONAMENTO DA SEDE DA GUARDA CIVIL MUNICIPAL DE ITABELA/BA.",
+    "bit_covid19_lic": false,
+    "tabela": 2,
+    "detalhes": "173099",
+    "modalidade": "Inexigibilidade",
+    "status": "Em Andamento"
+  }
+]
