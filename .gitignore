@@ -5,3 +5,4 @@ dados/
 .remember/
 dist/
 .playwright-mcp/
+credentials.md
