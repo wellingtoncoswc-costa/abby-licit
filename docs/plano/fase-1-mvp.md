@@ -377,11 +377,11 @@ O site do diário de Itabela (`diario.io.org.br/349`) proíbe robôs no `robots.
 
 | Contexto | |
 | --- | --- |
-| Depende de | T15 e a lista de cidades do Wellington |
+| Depende de | T15 e a lista de cidades em `docs/diarios/cidades-regiao.csv` (critério em `docs/diarios/cidades-regiao.md`) |
 
 **Passos**
 
-1. Levantamento de cada cidade da lista em `docs/diarios/levantamento.md`: endereço, formato, PDF com texto ou imagem, observações. Cidades que já publicam no PNCP com regularidade ficam marcadas; podem não precisar de leitor.
+1. Levantamento de cada cidade de `docs/diarios/cidades-regiao.csv` em `docs/diarios/levantamento.md`, da mais próxima de Itabela para a mais distante: endereço, formato, PDF com texto ou imagem, observações. Cidades que já publicam no PNCP com regularidade ficam marcadas; podem não precisar de leitor.
 2. Implementar primeiro o formato que cobre mais cidades; depois os outros, em ordem de quantas cidades cobrem. Um PR por formato.
 3. Cidade com página própria fora de qualquer padrão só ganha leitor se o levantamento mostrar volume que compense; senão, registrar como pendência.
 
