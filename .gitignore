@@ -6,3 +6,4 @@ dados/
 dist/
 .playwright-mcp/
 credentials.md
+infra/.env

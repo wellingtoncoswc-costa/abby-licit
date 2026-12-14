@@ -1,0 +1,47 @@
+# Vhost do Abby Licit no Nginx do servidor (mesmo padrão dos outros vhosts da máquina).
+# Instalar: veja docs/operacao.md, "Nginx e certificado". Em duas etapas, porque o certificado ainda não existe:
+#   1) deixe só o primeiro bloco (porta 80), rode `sudo nginx -t && sudo systemctl reload nginx` e `sudo certbot certonly --nginx -d abbylicit.abbysystems.com.br`;
+#   2) acrescente o segundo bloco (HTTPS) e recarregue o Nginx.
+# Os containers só escutam em 127.0.0.1 (API 18210, painel 18211; mudam em infra/.env).
+
+server {
+    listen 80;
+    server_name abbylicit.abbysystems.com.br;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name abbylicit.abbysystems.com.br;
+
+    ssl_certificate /etc/letsencrypt/live/abbylicit.abbysystems.com.br/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/abbylicit.abbysystems.com.br/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    # Sem query string no log (a busca do painel vai na URL): formato definido em /etc/nginx/conf.d/log-privacy.conf.
+    access_log /var/log/nginx/abby-licit.access.log privado;
+    error_log /var/log/nginx/abby-licit.error.log;
+    # Ainda não há envio de arquivos; o PDF do edital sai da API, não entra.
+    client_max_body_size 1M;
+
+    # A API: o prefixo /api some antes de chegar ao Fastify (a barra final do proxy_pass faz isso).
+    location /api/ {
+        proxy_pass http://127.0.0.1:18210/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+
+    # O painel (arquivos estáticos do container web).
+    location / {
+        proxy_pass http://127.0.0.1:18211;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

@@ -1,0 +1,12 @@
+**/node_modules
+.git
+.env
+.env.*
+credentials.md
+dados
+docs
+spike
+test
+apps/web/dist
+**/*.log
+infra/.env
