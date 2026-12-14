@@ -61,7 +61,7 @@ export async function editalParaTriagem(db: Db, editalId: number) {
     orgao: o ? { esfera: o.esfera, tipo: o.tipo } : null,
     municipio: m ? { latitude: m.latitude, longitude: m.longitude } : null,
   };
-  return { id: e.id, bruto: e.bruto, paraFiltro, itens };
+  return { id: e.id, hash: e.hashConteudo, bruto: e.bruto, paraFiltro, itens };
 }
 
 export type TriagemNova = typeof triagem.$inferInsert;

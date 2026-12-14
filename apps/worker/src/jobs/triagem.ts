@@ -13,7 +13,7 @@ export interface DepsTriagem {
   db: Db;
   cliente: Pick<ClientePncp, "listarItens">;
   /** Recebe só quem passou na triagem. */
-  enfileirarClassificacao: (itens: { editalId: number; empresaId: number }[]) => Promise<void>;
+  enfileirarClassificacao: (itens: { editalId: number; empresaId: number; hash: string }[]) => Promise<void>;
   log?: (msg: string) => void;
   agora?: () => Date;
 }
@@ -44,7 +44,7 @@ export async function triarEdital(deps: DepsTriagem, editalId: number) {
   if (!e) return { editalId, passaram: 0, descartados: 0 };
   const lista = await perfis(db, agora().getTime());
   const itens = await itensDoEdital(deps, e);
-  const passaram: { editalId: number; empresaId: number }[] = [];
+  const passaram: { editalId: number; empresaId: number; hash: string }[] = [];
   for (const p of lista) {
     const r = filtrar(e.paraFiltro, itens, p, agora());
     await salvarTriagem(db, {
@@ -54,7 +54,7 @@ export async function triarEdital(deps: DepsTriagem, editalId: number) {
       cnaesPorTermo: r.cnaes,
       motivoDescarte: r.motivo,
     });
-    if (r.passou) passaram.push({ editalId, empresaId: p.empresaId });
+    if (r.passou) passaram.push({ editalId, empresaId: p.empresaId, hash: e.hash });
     else log(`edital ${editalId} descartado para a empresa ${p.empresaId}: ${r.motivo}`);
   }
   await deps.enfileirarClassificacao(passaram);
