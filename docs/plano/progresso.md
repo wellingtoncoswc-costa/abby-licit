@@ -17,7 +17,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T11 (2026-12-13) Classificação por CNAE: prompt em `core/ia/prompts`, job `classificacao` (hash, direto ou lote, adia no teto), coletor de lotes a cada 15 min, tabela `lote_ia` (migração `0003`), fila `ranking`
 - [x] T12 (2026-12-14) Ranking: critérios e `calcularRanking` em `core/ranking`, job `ranking` (grava nota, pede ficha e alerta), faixas de frete na configuração (migração `0004`), recálculo quando a configuração muda
 - [x] T13 (2026-12-14) Ficha resumida: extração de PDF com OCR e armazenamento S3 no core, prompt com arquivo e página por campo, job `ficha` (até 3 arquivos, edital e TR primeiro), eliminação por visita técnica obrigatória fora do raio
-- [ ] T14 Estrutura dos leitores de diários oficiais
+- [x] T14 (2026-12-14) Estrutura dos leitores de diários: `LeitorDiario` e registro por formato, recorte de atos, prompt do aviso, job `diario` (edição → atos → IA → edital `diario` → triagem), vínculo com o PNCP, vigilância por falhas e dias sem edição (migração `0005`)
 - [ ] T15 Levantamento e leitor do diário de Itabela
 - [ ] T16 Leitores das cidades próximas
 - [ ] T17 Alertas no Abby Licit
@@ -77,3 +77,8 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T13: o limite de entrada padrão é 400 mil caracteres (~100 mil tokens); acima, a ficha lê só preâmbulo, objeto, habilitação e prazos e marca `leitura_parcial`. Limites de tamanho e de páginas do PDF estão em `OPCOES_EXTRACAO` (50 MB, 300 páginas), ainda sem tela de configuração.
 - T13: o armazenamento não tem URL assinada (`storage.ts`); acrescentar quando o painel abrir o arquivo (T19). Edital com vários arquivos repetidos (por exemplo edital e edital retificado) lê os três primeiros por prioridade, sem deduplicar.
 - T13/T21: a imagem do worker precisa de `poppler-utils` e `tesseract-ocr` com `tesseract-ocr-por`. O bucket do S3 tem de existir antes da primeira ficha.
+- T14: ainda não há leitor real registrado (T15); sem formato registrado, uma fonte ativa conta falha a cada hora e gera alerta de sistema. A fila `diario` roda de hora em hora e só funciona com `ANTHROPIC_API_KEY`.
+- T14: o vínculo com o PNCP só olha o PNCP já coletado no momento da leitura do diário (últimos 120 dias, mesmo município). Se o PNCP publicar o edital depois do diário, os dois aparecem no ranking; falta um passo no upsert do PNCP que ligue o edital de diário já existente.
+- T14: o diário não traz CNPJ, então o órgão do diário é gravado com a chave `diario:<ibge>:<nome>` no lugar do CNPJ (coluna `orgao.cnpj`). Com o aviso, `data_encerramento` recebe a data de abertura até a ficha achar o encerramento.
+- T14: os limites de vigilância estão em `configuracao` (`diario_falhas_max` = 3, `diario_dias_sem_edicao` = 5), sem tela ainda. A leitura de diário usa `IA_MODELO_TRIAGEM`; retificação e adiamento são recortados como atos mas não vão para a IA (T30).
+- T14: o ranking de um edital de diário vinculado ao PNCP não é calculado (só o do PNCP); "mostra as duas fontes" fica para o painel (T19).

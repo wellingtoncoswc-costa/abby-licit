@@ -8,6 +8,7 @@ export const FILAS = {
   ranking: "ranking",
   ficha: "ficha",
   alerta: "alerta",
+  diario: "diario",
 } as const;
 
 /** Converte REDIS_URL nas opções do BullMQ (que exige `maxRetriesPerRequest: null` nos workers). */
@@ -39,6 +40,7 @@ export function criarFilas(connection: ConnectionOptions) {
     ranking: nova(FILAS.ranking),
     ficha: nova(FILAS.ficha),
     alerta: nova(FILAS.alerta),
+    diario: nova(FILAS.diario),
   };
 }
 export type Filas = ReturnType<typeof criarFilas>;

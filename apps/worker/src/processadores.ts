@@ -3,6 +3,7 @@ import { configuracaoDeColeta, type Db } from "@abby-licit/db";
 import { enfileirarAlerta, enfileirarClassificacao, enfileirarFicha, enfileirarRanking, enfileirarTriagem, type Filas } from "./filas.js";
 import { dataLocal, janelaPadrao } from "./janela.js";
 import type { DepsClassificacao } from "./jobs/classificacao.js";
+import type { DepsDiario } from "./jobs/diario.js";
 import type { DepsFicha } from "./jobs/ficha.js";
 import type { DepsRanking } from "./jobs/ranking.js";
 import type { DepsTriagem } from "./jobs/triagem.js";
@@ -61,6 +62,17 @@ export function criarDepsFicha(
   log: (m: string) => void = console.log,
 ): DepsFicha {
   return { db, ia, modelo, armazenamento, cliente, enfileirarRanking: (itens) => enfileirarRanking(filas, itens), log };
+}
+
+export function criarDepsDiario(
+  db: Db,
+  filas: Filas,
+  ia: DepsIa,
+  modelo: string,
+  armazenamento: DepsDiario["armazenamento"],
+  log: (m: string) => void = console.log,
+): DepsDiario {
+  return { db, ia, modelo, armazenamento, enfileirarTriagem: (itens) => enfileirarTriagem(filas, itens), log };
 }
 
 export function criarDepsRanking(db: Db, filas: Filas, log: (m: string) => void = console.log): DepsRanking {

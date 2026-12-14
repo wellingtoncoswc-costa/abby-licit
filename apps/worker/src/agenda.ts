@@ -25,4 +25,5 @@ export async function registrarAgenda(filas: Filas, db: Db) {
   // Mudou peso, teto ou faixa na configuração? Os rankings calculados antes dela são refeitos.
   // ponytail: sondagem a cada 10 min; a API pode enfileirar "recalcular" direto se precisar de efeito imediato.
   await filas.ranking.upsertJobScheduler("recalcular-rankings", { every: 10 * MIN }, { name: "recalcular", data: {} });
+  await filas.diario.upsertJobScheduler("ler-diarios", { every: HORA }, { name: "ler-diarios", data: {} });
 }

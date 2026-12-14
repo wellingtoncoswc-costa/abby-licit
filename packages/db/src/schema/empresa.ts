@@ -133,6 +133,9 @@ export const configuracao = pgTable("configuracao", {
     .default(FAIXAS_FRETE_PADRAO),
   // Provisório até o spike definir o teto (ver docs/plano/decisoes.md).
   tetoCustoIaDia: numeric("teto_custo_ia_dia", { precision: 10, scale: 2 }).notNull().default("5.00"),
+  // Vigilância dos diários: alerta de sistema depois de tantas falhas seguidas ou tantos dias úteis sem edição nova.
+  diarioFalhasMax: integer("diario_falhas_max").notNull().default(3),
+  diarioDiasSemEdicao: integer("diario_dias_sem_edicao").notNull().default(5),
   intervaloDispensasMin: integer("intervalo_dispensas_min").notNull().default(30),
   usarLote: boolean("usar_lote").notNull().default(false),
   ...marcas,
