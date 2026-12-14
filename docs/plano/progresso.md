@@ -18,7 +18,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T12 (2026-12-14) Ranking: critérios e `calcularRanking` em `core/ranking`, job `ranking` (grava nota, pede ficha e alerta), faixas de frete na configuração (migração `0004`), recálculo quando a configuração muda
 - [x] T13 (2026-12-14) Ficha resumida: extração de PDF com OCR e armazenamento S3 no core, prompt com arquivo e página por campo, job `ficha` (até 3 arquivos, edital e TR primeiro), eliminação por visita técnica obrigatória fora do raio
 - [x] T14 (2026-12-14) Estrutura dos leitores de diários: `LeitorDiario` e registro por formato, recorte de atos, prompt do aviso, job `diario` (edição → atos → IA → edital `diario` → triagem), vínculo com o PNCP, vigilância por falhas e dias sem edição (migração `0005`)
-- [ ] T15 Levantamento e leitor do diário de Itabela
+- [ ] T15 Levantamento e leitor do diário de Itabela — **parada em 2026-12-14**: o diário fica em `diario.io.org.br/349`, cujo `robots.txt` veda agentes automatizados (ver `docs/diarios/itabela.md`)
 - [ ] T16 Leitores das cidades próximas
 - [x] T17 (2026-12-14) Alertas pelo Telegram (no lugar do AbbyChat): cliente da Bot API, textos, jobs de resumo, imediato, prazo e sistema, comandos por polling (migrações `0006` e `0007`)
 - [x] T18 (2026-12-14) Cancelada: os alertas saem pelo Telegram, sem integração com o AbbyChat
