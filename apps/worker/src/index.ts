@@ -1,10 +1,12 @@
 import { Worker } from "bullmq";
-import { lerConfig } from "@abby-licit/core";
+import { ClientePncp, lerConfig } from "@abby-licit/core";
 import { criarDb } from "@abby-licit/db";
+import { triarEdital } from "./jobs/triagem.js";
 import { registrarAgenda } from "./agenda.js";
-import { conexaoRedis, criarFilas, FILAS } from "./filas.js";
+import { conexaoRedis, criarFilas, FILAS, type JobTriagem } from "./filas.js";
 import {
   criarDeps,
+  criarDepsTriagem,
   processarPropostas,
   processarPublicadas,
   type DadosPropostas,
@@ -15,7 +17,9 @@ const config = lerConfig();
 const { db, pool } = criarDb(config.DATABASE_URL);
 const connection = conexaoRedis(config.REDIS_URL);
 const filas = criarFilas(connection);
-const deps = criarDeps(db, filas);
+const cliente = new ClientePncp({ log: console.log });
+const deps = criarDeps(db, filas, console.log, cliente);
+const depsTriagem = criarDepsTriagem(db, filas, cliente);
 
 // Concorrência 1 por fila: a coleta nunca consulta o PNCP em paralelo consigo mesma.
 const workers = [
@@ -29,6 +33,11 @@ const workers = [
     async (job) => processarPropostas(deps, job.data as DadosPropostas, config.FUSO),
     { connection, concurrency: 1 },
   ),
+  new Worker(FILAS.triagem, async (job) => triarEdital(depsTriagem, (job.data as JobTriagem).editalId), {
+    connection,
+    // Pode buscar itens no PNCP; uma por vez para não paralelizar a consulta.
+    concurrency: 1,
+  }),
 ];
 for (const w of workers) {
   w.on("failed", (job, e) => console.error(`[${w.name}] job ${job?.id} falhou: ${e.message}`));

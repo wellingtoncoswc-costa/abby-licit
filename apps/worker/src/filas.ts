@@ -4,6 +4,7 @@ export const FILAS = {
   coletaPublicadas: "coleta-publicadas",
   coletaPropostas: "coleta-propostas",
   triagem: "triagem",
+  classificacao: "classificacao",
 } as const;
 
 /** Converte REDIS_URL nas opções do BullMQ (que exige `maxRetriesPerRequest: null` nos workers). */
@@ -31,9 +32,23 @@ export function criarFilas(connection: ConnectionOptions) {
     coletaPublicadas: nova(FILAS.coletaPublicadas),
     coletaPropostas: nova(FILAS.coletaPropostas),
     triagem: nova(FILAS.triagem),
+    classificacao: nova(FILAS.classificacao),
   };
 }
 export type Filas = ReturnType<typeof criarFilas>;
+
+export interface JobClassificacao {
+  editalId: number;
+  empresaId: number;
+}
+
+/** Um job por edital e empresa; a T11 cria o consumidor. */
+export async function enfileirarClassificacao(filas: Pick<Filas, "classificacao">, itens: JobClassificacao[]) {
+  if (itens.length === 0) return;
+  await filas.classificacao.addBulk(
+    itens.map((i) => ({ name: "classificacao", data: i, opts: { jobId: `classificacao-${i.editalId}-${i.empresaId}` } })),
+  );
+}
 
 export interface JobTriagem {
   editalId: number;

@@ -1,7 +1,8 @@
 import { ClientePncp, type Config } from "@abby-licit/core";
 import { configuracaoDeColeta, type Db } from "@abby-licit/db";
-import { enfileirarTriagem, type Filas } from "./filas.js";
+import { enfileirarClassificacao, enfileirarTriagem, type Filas } from "./filas.js";
 import { dataLocal, janelaPadrao } from "./janela.js";
+import type { DepsTriagem } from "./jobs/triagem.js";
 import { coletarPropostas, coletarPublicadas, type DepsColeta } from "./jobs/coleta.js";
 
 export interface DadosPublicadas {
@@ -15,13 +16,17 @@ export interface DadosPropostas {
 
 const DISPENSA = 8;
 
-export function criarDeps(db: Db, filas: Filas, log: (m: string) => void = console.log): DepsColeta {
+export function criarDeps(db: Db, filas: Filas, log: (m: string) => void = console.log, cliente = new ClientePncp({ log })): DepsColeta {
   return {
     db,
-    cliente: new ClientePncp({ log }),
+    cliente,
     enfileirarTriagem: (itens) => enfileirarTriagem(filas, itens),
     log,
   };
+}
+
+export function criarDepsTriagem(db: Db, filas: Filas, cliente: DepsTriagem["cliente"], log: (m: string) => void = console.log): DepsTriagem {
+  return { db, cliente, enfileirarClassificacao: (itens) => enfileirarClassificacao(filas, itens), log };
 }
 
 export async function processarPublicadas(deps: DepsColeta, dados: DadosPublicadas, fuso: Config["FUSO"], agora = new Date()) {
