@@ -78,6 +78,7 @@ const diarioBase = z.object({
   municipioIbge: z.number().int().nullable().default(null),
   url: z.string().url(),
   formato: z.string().nullable().default(null),
+  codigoOrgao: z.string().trim().min(1).nullable().default(null),
   ativo: z.boolean().default(true),
 });
 

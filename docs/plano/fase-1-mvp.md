@@ -361,7 +361,7 @@ O site do diário de Itabela (`diario.io.org.br/349`) proíbe robôs no `robots.
 1. Ler `docs/diarios/itabela.md` inteiro antes do código.
 2. Cliente `imap-transparencia` em `packages/core/src/diarios/formatos/imap-transparencia.ts`: `GET /api/Licitacoes` e `GET /api/ContratacaoDireta` com `cod_orgao_org`, uma chamada de cada por rodada, pausa entre elas, user-agent identificando o sistema, timeout e nova tentativa com espera crescente em 429 e 5xx. Validar a resposta com zod.
 3. Converter para edital: deduplicar `Licitacoes` por `detalhes`; em `ContratacaoDireta` usar só `tabela: 2`. Objeto, modalidade, número, data da sessão e situação vêm prontos, então o edital vai direto para a triagem, sem recorte nem IA de leitura de diário. Passar pelo vínculo com o PNCP da T14.
-4. A interface `LeitorDiario` da T14 fala de edições e PDF e não serve para este formato. Decidir se o formato entra como outra implementação no mesmo job `diario` (com um método que devolve editais) ou como coletor próprio, e registrar em `docs/plano/decisoes.md`. Guardar o `cod_orgao_org` na fonte do município.
+4. A interface `LeitorDiario` da T14 fala de edições e PDF e não serve para este formato. Decidido (ver `decisoes.md`): coletor próprio, `ColetorEstruturado`, executado pelo mesmo job `diario`. O `cod_orgao_org` fica em `fonte_diario.codigo_orgao`.
 5. Fixtures: `packages/core/test/__fixtures__/imap/contratacao-direta.json` já tem linhas reais (dados públicos); acrescentar uma resposta curta de `Licitacoes` com linhas repetidas por contrato.
 6. Cadastrar Itabela no seed de exemplo com o formato `imap-transparencia` e o código `1686`.
 

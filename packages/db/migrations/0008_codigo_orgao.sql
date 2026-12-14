@@ -1,0 +1,1 @@
+ALTER TABLE "fonte_diario" ADD COLUMN "codigo_orgao" text;

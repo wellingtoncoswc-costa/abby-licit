@@ -154,6 +154,8 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("api", () => {
     expect((await app.inject({ method: "PUT", url: `/diarios/${d.json().id}`, headers: b, payload: { ativo: false } })).statusCode).toBe(404);
     expect((await app.inject({ method: "PUT", url: `/diarios/${d.json().id}`, headers: a, payload: { ativo: false } })).json().ativo).toBe(false);
     expect((await app.inject({ method: "POST", url: "/diarios", headers: a, payload: { url: "nao-e-url" } })).statusCode).toBe(400);
+    const api = await app.inject({ method: "POST", url: "/diarios", headers: a, payload: { url: "https://transparencia.exemplo.gov.br", formato: "imap-transparencia", codigoOrgao: "1686" } });
+    expect(api.json()).toMatchObject({ formato: "imap-transparencia", codigoOrgao: "1686" });
   });
 
   it("/saude responde 200 quando tudo está de pé e 503 quando algo falha", async () => {
