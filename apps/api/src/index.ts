@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { Redis } from "ioredis";
-import { lerConfig } from "@abby-licit/core";
+import { criarArmazenamentoS3, lerConfig } from "@abby-licit/core";
 import { criarDb } from "@abby-licit/db";
 import { SessoesRedis } from "./auth/sessao.js";
 import { criarServidor } from "./servidor.js";
@@ -13,6 +13,7 @@ const app = await criarServidor({
   db,
   sessoes: new SessoesRedis(redis),
   segredo: config.SESSAO_SEGREDO,
+  armazenamento: criarArmazenamentoS3(config),
   webOrigem: config.WEB_ORIGEM,
   cookieSeguro: process.env.NODE_ENV === "production",
   log: true,
