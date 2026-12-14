@@ -63,4 +63,4 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T09/T11: o job de triagem enfileira `classificacao`, que ainda não tem consumidor (T11).
 - T10: a tabela de preços (`ia/precos.ts`, nov/2026) vem do spike; conferir na página de preços da Anthropic antes de confiar no teto. Modelo fora da tabela falha em vez de custar zero.
 - T10: `spike/` fica fora da regra de lint do SDK (script de medição). `lerLote` grava custo a cada leitura; o chamador lê cada lote uma vez e guarda o id (não há coluna para ele ainda).
-- T10: o cliente usa `messages.create` com `output_config` e valida o JSON com zod; sem `ANTHROPIC_API_KEY` real só rodou com SDK falso.
+- T10: o cliente usa `messages.create` com `output_config` e valida o JSON com zod. Chamada real conferida em 2026-12-13 com `claude-haiku-5-5` (309 tokens de entrada, 64 de saída, US$ 0,000063); o cache de prompt ainda não foi exercitado, pois o prompt de teste era curto.
