@@ -53,19 +53,21 @@ Só `api` e `web` publicam porta, e só em `127.0.0.1`: quem atende a internet �
    abby exec api npm run usuario:criar -- seu@email.com "Seu Nome"   # sem -T: precisa de terminal
    ```
 
-5. **Nginx e certificado**, uma vez (precisa de `sudo`):
+5. **Nginx e certificado**, uma vez (precisa de `sudo`). São dois arquivos, porque o certificado ainda não existe quando o certbot é chamado: o `nginx -t` falha se o vhost de HTTPS for ativado antes dele, e **um vhost quebrado habilitado derruba o Nginx inteiro na próxima reinicialização**, com os outros sites juntos. Por isso, ative a etapa 1, peça o certificado e só então troque pelo vhost completo:
 
    ```bash
-   sudo cp infra/nginx/abby-licit.conf.exemplo /etc/nginx/sites-available/abby-licit
-   # Etapa 1: deixe só o primeiro bloco (porta 80) no arquivo, ative e peça o certificado.
-   sudo ln -s /etc/nginx/sites-available/abby-licit /etc/nginx/sites-enabled/abby-licit
+   cd ~/abby-licit-prod
+   # Etapa 1: só a porta 80.
+   sudo cp infra/nginx/abby-licit.etapa1.conf.exemplo /etc/nginx/sites-available/abby-licit
+   sudo ln -sf /etc/nginx/sites-available/abby-licit /etc/nginx/sites-enabled/abby-licit
    sudo nginx -t && sudo systemctl reload nginx
    sudo certbot certonly --nginx -d abbylicit.abbysystems.com.br
-   # Etapa 2: volte o arquivo completo (com o bloco HTTPS) e recarregue.
+   # Etapa 2: o vhost completo, com HTTPS (só depois de o certificado existir).
+   sudo cp infra/nginx/abby-licit.conf.exemplo /etc/nginx/sites-available/abby-licit
    sudo nginx -t && sudo systemctl reload nginx
    ```
 
-   O DNS de `abbylicit.abbysystems.com.br` já aponta para este servidor. A renovação do certificado é a do `certbot` da máquina, a mesma dos outros sites.
+   Se o `nginx -t` falhar em qualquer passo, **não** recarregue nem reinicie: desfaça com `sudo rm /etc/nginx/sites-enabled/abby-licit` e confira de novo. O DNS de `abbylicit.abbysystems.com.br` já aponta para este servidor. A renovação do certificado é a do `certbot` da máquina, a mesma dos outros sites.
 
 6. **Backup diário** (com o seu usuário, sem `sudo`):
 

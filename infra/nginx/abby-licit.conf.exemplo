@@ -1,7 +1,6 @@
 # Vhost do Abby Licit no Nginx do servidor (mesmo padrão dos outros vhosts da máquina).
-# Instalar: veja docs/operacao.md, "Nginx e certificado". Em duas etapas, porque o certificado ainda não existe:
-#   1) deixe só o primeiro bloco (porta 80), rode `sudo nginx -t && sudo systemctl reload nginx` e `sudo certbot certonly --nginx -d abbylicit.abbysystems.com.br`;
-#   2) acrescente o segundo bloco (HTTPS) e recarregue o Nginx.
+# Etapa 2, depois de o certificado existir (etapa 1: abby-licit.etapa1.conf.exemplo). Passo a passo em docs/operacao.md.
+# Habilitar este arquivo antes do certificado quebra o `nginx -t` e, na próxima reinicialização, o Nginx inteiro.
 # Os containers só escutam em 127.0.0.1 (API 18210, painel 18211; mudam em infra/.env).
 
 server {

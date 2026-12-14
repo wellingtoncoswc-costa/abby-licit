@@ -1,0 +1,8 @@
+# Etapa 1 do vhost do Abby Licit: só a porta 80, para o certbot conseguir o certificado.
+# Não redireciona para HTTPS de propósito: o desafio do certbot chega por HTTP e o certificado ainda não existe.
+# Depois que o certificado existir, troque este arquivo pelo abby-licit.conf.exemplo (etapa 2). Veja docs/operacao.md.
+server {
+    listen 80;
+    server_name abbylicit.abbysystems.com.br;
+    location / { return 404; }
+}
