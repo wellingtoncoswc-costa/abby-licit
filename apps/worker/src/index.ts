@@ -2,12 +2,14 @@ import { Worker } from "bullmq";
 import { ClientePncp, criarSdk, lerConfig } from "@abby-licit/core";
 import { criarArmazemIa, criarDb } from "@abby-licit/db";
 import { classificarEdital, recolherLotes } from "./jobs/classificacao.js";
+import { calcularEdital, recalcularDesatualizados } from "./jobs/ranking.js";
 import { triarEdital } from "./jobs/triagem.js";
 import { registrarAgenda } from "./agenda.js";
-import { conexaoRedis, criarFilas, FILAS, type JobClassificacao, type JobTriagem } from "./filas.js";
+import { conexaoRedis, criarFilas, FILAS, type JobClassificacao, type JobRanking, type JobTriagem } from "./filas.js";
 import {
   criarDeps,
   criarDepsClassificacao,
+  criarDepsRanking,
   criarDepsTriagem,
   processarPropostas,
   processarPublicadas,
@@ -22,6 +24,7 @@ const filas = criarFilas(connection);
 const cliente = new ClientePncp({ log: console.log });
 const deps = criarDeps(db, filas, console.log, cliente);
 const depsTriagem = criarDepsTriagem(db, filas, cliente);
+const depsRanking = criarDepsRanking(db, filas);
 
 // Concorrência 1 por fila: a coleta nunca consulta o PNCP em paralelo consigo mesma.
 const workers = [
@@ -40,6 +43,11 @@ const workers = [
     // Pode buscar itens no PNCP; uma por vez para não paralelizar a consulta.
     concurrency: 1,
   }),
+  new Worker(
+    FILAS.ranking,
+    async (job) => (job.name === "recalcular" ? recalcularDesatualizados(depsRanking) : calcularEdital(depsRanking, job.data as JobRanking)),
+    { connection, concurrency: 2 },
+  ),
 ];
 // Sem chave não há classificação: a fila fica esperando em vez de falhar cada edital.
 if (config.ANTHROPIC_API_KEY) {

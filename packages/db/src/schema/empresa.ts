@@ -104,6 +104,12 @@ export const PESOS_PADRAO = {
   documentos: 10,
 };
 
+export const FAIXAS_FRETE_PADRAO = [
+  { ateKm: 50, nota: 1 },
+  { ateKm: 150, nota: 0.7 },
+  { ateKm: 400, nota: 0.4 },
+];
+
 export const configuracao = pgTable("configuracao", {
   empresaId: integer("empresa_id")
     .primaryKey()
@@ -120,6 +126,11 @@ export const configuracao = pgTable("configuracao", {
     .notNull()
     .default(["prefeitura", "camara", "autarquia", "estado", "federal", "outro"]),
   tetoMeEpp: numeric("teto_me_epp", { precision: 14, scale: 2 }),
+  // Nota do critério de distância de equipamento: frete estimado por faixa de km; além da última, zero.
+  faixasFrete: jsonb("faixas_frete")
+    .$type<{ ateKm: number; nota: number }[]>()
+    .notNull()
+    .default(FAIXAS_FRETE_PADRAO),
   // Provisório até o spike definir o teto (ver docs/plano/decisoes.md).
   tetoCustoIaDia: numeric("teto_custo_ia_dia", { precision: 10, scale: 2 }).notNull().default("5.00"),
   intervaloDispensasMin: integer("intervalo_dispensas_min").notNull().default(30),

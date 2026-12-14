@@ -1,0 +1,1 @@
+ALTER TABLE "configuracao" ADD COLUMN "faixas_frete" jsonb DEFAULT '[{"ateKm":50,"nota":1},{"ateKm":150,"nota":0.7},{"ateKm":400,"nota":0.4}]'::jsonb NOT NULL;
