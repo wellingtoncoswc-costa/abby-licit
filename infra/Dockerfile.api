@@ -1,0 +1,10 @@
+# API (Fastify). O TypeScript roda direto com tsx, como no desenvolvimento.
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY . .
+# O tsx é dependência de desenvolvimento do monorepo; os módulos nativos (argon2) precisam dos scripts de instalação.
+RUN npm ci --include=dev && npm cache clean --force
+ENV NODE_ENV=production
+USER node
+EXPOSE 3000
+CMD ["node", "--import", "tsx", "apps/api/src/index.ts"]
