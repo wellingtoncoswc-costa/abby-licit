@@ -27,6 +27,7 @@ Pendente: rodar `npm run spike` com a chave da API do Claude e colar o resumo aq
 | 2026-12-13 | Propostas de modalidades que não são dispensa rodam a cada 4× o intervalo de dispensas; o worker relê a configuração a cada 10 min | Atende "intervalo maior" do plano sem criar outra configuração |
 | 2026-12-13 | Medição da T11 em coleta real (publicadas de 2026-12-11, modalidades 4, 6 e 12; a 8 voltou vazia por HTTP 429 e ficou fora): 1362 editais novos, 1490 triados, 45 passaram (3,0%); 45 classificados com `claude-haiku-5-5` por US$ 0,0126 (US$ 0,00028 por edital), média de 451 tokens de entrada e 449 de saída | Projeção: cerca de 40 classificações por dia útil, perto de US$ 0,01 por dia, bem abaixo do teto de US$ 5. A saída real (449 tokens) é 3,7× a estimada no spike (120); o custo continua pequeno |
 | 2026-12-13 | O cache de prompt do bloco de sistema funciona: 42.724 tokens lidos do cache nas 45 chamadas | O prompt com os CNAEs da empresa passa do mínimo para cache |
+| 2026-12-14 | Itabela é lida pela API pública do Portal da Transparência da IMAP (`https://api.imap.org.br`, `cod_orgao_org=1686`), formato `imap-transparencia`, e não pelo site do diário | O `robots.txt` de `diario.io.org.br` proíbe robôs; a página de dados abertos do portal da prefeitura oferece a API para consulta sem robôs. Detalhes em `docs/diarios/itabela.md` |
 
 ## URLs confirmadas
 
@@ -36,3 +37,9 @@ Confirmadas em 2026-12-13 contra o PNCP real:
 - Itens: `GET https://pncp.gov.br/api/pncp/v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/itens`. Em `/api/consulta` este endpoint responde 403.
 - Arquivos: `GET https://pncp.gov.br/api/pncp/v1/orgaos/{cnpj}/compras/{ano}/{sequencial}/arquivos`; cada arquivo traz `url` de download em `https://pncp.gov.br/pncp-api/v1/orgaos/.../arquivos/{n}` (resposta `application/octet-stream`, sem `content-length`).
 - A API manda datas sem fuso (`2026-12-12T00:10:14`); o cliente as lê como horário de Brasília (UTC-3) e grava em UTC.
+
+Confirmadas em 2026-12-14 contra a API da IMAP (sem login, sem chave):
+
+- `GET https://api.imap.org.br/api/Licitacoes?cod_orgao_org=1686`, `/api/ContratacaoDireta?cod_orgao_org=1686` e `/api/Editais?cod_orgao_org=1686`. Sem paginação e sem filtro de data: cada chamada traz a lista inteira do órgão.
+- Especificação em `https://api.imap.org.br/swagger/v1/swagger.json`.
+- O download dos arquivos de edital **não** foi confirmado (`des_url_arquivo_mid` vem nulo ou em `ftp://`).

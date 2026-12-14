@@ -352,19 +352,22 @@ Cada tarefa tem: objetivo, contexto, passos por arquivo, testes e "pronto quando
 | Contexto | |
 | --- | --- |
 | Depende de | T14 |
-| Ainda não se sabe | qual plataforma de publicação Itabela usa |
+| Levantamento | feito em 2026-12-14: `docs/diarios/itabela.md` |
+
+O site do diário de Itabela (`diario.io.org.br/349`) proíbe robôs no `robots.txt`, então ele não é raspado. Itabela é lida pela API pública do Portal da Transparência da IMAP (`https://api.imap.org.br`, órgão `1686`), que traz licitações e contratações diretas já estruturadas. Não há edição nem PDF para recortar.
 
 **Passos**
 
-1. Levantamento antes do código: abrir o endereço do diário de Itabela configurado na tela (ou pedido ao Wellington), descobrir como se chega às edições (lista, busca por data, API, feed), se os PDFs têm texto e se há proteção contra robôs. Escrever `docs/diarios/itabela.md` com o que achou e o nome do formato.
-2. Se o site tiver verificação contra robôs ou termos que proíbam coleta automática, parar e registrar a pendência; não contornar.
-3. `packages/core/src/diarios/formatos/<formato>.ts`: implementação do leitor, com pausa entre requisições e user-agent identificando o sistema.
-4. Fixtures com duas ou três páginas de listagem e uma edição salvas (sem dados pessoais), para os testes não acessarem o site.
-5. Cadastrar Itabela no seed de exemplo com o formato descoberto.
+1. Ler `docs/diarios/itabela.md` inteiro antes do código.
+2. Cliente `imap-transparencia` em `packages/core/src/diarios/formatos/imap-transparencia.ts`: `GET /api/Licitacoes` e `GET /api/ContratacaoDireta` com `cod_orgao_org`, uma chamada de cada por rodada, pausa entre elas, user-agent identificando o sistema, timeout e nova tentativa com espera crescente em 429 e 5xx. Validar a resposta com zod.
+3. Converter para edital: deduplicar `Licitacoes` por `detalhes`; em `ContratacaoDireta` usar só `tabela: 2`. Objeto, modalidade, número, data da sessão e situação vêm prontos, então o edital vai direto para a triagem, sem recorte nem IA de leitura de diário. Passar pelo vínculo com o PNCP da T14.
+4. A interface `LeitorDiario` da T14 fala de edições e PDF e não serve para este formato. Decidir se o formato entra como outra implementação no mesmo job `diario` (com um método que devolve editais) ou como coletor próprio, e registrar em `docs/plano/decisoes.md`. Guardar o `cod_orgao_org` na fonte do município.
+5. Fixtures: `packages/core/test/__fixtures__/imap/contratacao-direta.json` já tem linhas reais (dados públicos); acrescentar uma resposta curta de `Licitacoes` com linhas repetidas por contrato.
+6. Cadastrar Itabela no seed de exemplo com o formato `imap-transparencia` e o código `1686`.
 
-**Testes:** leitor contra as fixtures lista as edições e baixa a edição.
+**Testes:** o cliente contra as fixtures devolve uma licitação por `detalhes`, ignora as linhas `tabela: 4` e respeita a pausa e as novas tentativas (`fetch` falso).
 
-**Pronto quando:** os avisos de licitação de Itabela publicados num dia entram no ranking no mesmo dia, junto com os do PNCP.
+**Pronto quando:** as licitações e dispensas que Itabela cadastra no portal num dia entram no ranking no mesmo dia, junto com as do PNCP.
 
 ---
 
