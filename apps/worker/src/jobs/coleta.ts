@@ -1,4 +1,5 @@
 import {
+  classificarOrgao,
   contratacaoParaEdital,
   dataPncp,
   type ClientePncp,
@@ -66,10 +67,15 @@ async function coletar(deps: DepsColeta, c: Consulta): Promise<ResumoColeta> {
 
     for (const registro of r.registros) {
       try {
-        const { edital } = contratacaoParaEdital(registro);
+        const { edital, orgao } = contratacaoParaEdital(registro);
         // A FK de município recusa códigos que a tabela não tem; sem o município o edital ainda vale.
         if (edital.municipioIbge !== null && !ibgeConhecidos.has(edital.municipioIbge)) edital.municipioIbge = null;
-        const { id, resultado } = await upsertEdital(db, edital);
+        const { id, resultado } = await upsertEdital(db, edital, {
+          ...orgao,
+          tipo: classificarOrgao(orgao),
+          municipioIbge: edital.municipioIbge,
+          uf: edital.uf,
+        });
         todosIds.push(id);
         if (resultado === "igual") total.iguais++;
         else {
