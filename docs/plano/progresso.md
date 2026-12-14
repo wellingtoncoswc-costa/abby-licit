@@ -13,7 +13,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T07 (2026-12-13) Jobs de coleta
 - [x] T08 (2026-12-13) Órgãos, esfera e região: `classificarOrgao`, `editalNaRegiao`, `upsertEdital` grava o órgão e liga o edital (também os antigos)
 - [x] T09 (2026-12-13) Filtro por termos: `filtrar` em core, job `triagem` no worker (cache de perfis 5 min, itens de objeto genérico), fila `classificacao`
-- [ ] T10 Cliente central de IA e controle de custo
+- [x] T10 (2026-12-13) Cliente central de IA e controle de custo: `chamar` e lote em `packages/core/src/ia`, armazém no banco, teto diário com alerta a 80% e 100%, regra de lint contra o SDK fora de `ia/`
 - [ ] T11 Classificação por CNAE
 - [ ] T12 Ranking
 - [ ] T13 Ficha resumida
@@ -61,3 +61,6 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T09: conferir a taxa de passagem sobre a coleta de um dia real contra o spike (não medida: os testes usam fixtures).
 - T09: `empresa.atende_fora` desliga a exigência de raio para serviço presencial; confirmar se é o sentido desejado.
 - T09/T11: o job de triagem enfileira `classificacao`, que ainda não tem consumidor (T11).
+- T10: a tabela de preços (`ia/precos.ts`, nov/2026) vem do spike; conferir na página de preços da Anthropic antes de confiar no teto. Modelo fora da tabela falha em vez de custar zero.
+- T10: `spike/` fica fora da regra de lint do SDK (script de medição). `lerLote` grava custo a cada leitura; o chamador lê cada lote uma vez e guarda o id (não há coluna para ele ainda).
+- T10: o cliente usa `messages.create` com `output_config` e valida o JSON com zod; sem `ANTHROPIC_API_KEY` real só rodou com SDK falso.
