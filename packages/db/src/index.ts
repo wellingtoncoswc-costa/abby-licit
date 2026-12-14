@@ -11,3 +11,4 @@ export * from "./repos/triagem.js";
 export * from "./repos/ia.js";
 export * from "./repos/classificacao.js";
 export * from "./repos/ficha.js";
+export * from "./repos/diario.js";

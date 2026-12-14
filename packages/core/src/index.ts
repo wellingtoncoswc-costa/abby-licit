@@ -19,3 +19,7 @@ export * from "./ranking/index.js";
 export * from "./pdf/extrair.js";
 export * from "./storage.js";
 export * from "./ia/prompts/ficha-resumida.js";
+export * from "./diarios/leitor.js";
+export * from "./diarios/recortar.js";
+export * from "./diarios/vincular.js";
+export * from "./ia/prompts/aviso-diario.js";

@@ -36,6 +36,13 @@
       "when": 1797248313550,
       "tag": "0004_faixas_frete",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797249867137,
+      "tag": "0005_vigilancia_diarios",
+      "breakpoints": true
     }
   ]
 }

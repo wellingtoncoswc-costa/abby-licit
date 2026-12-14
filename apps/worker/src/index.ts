@@ -2,6 +2,7 @@ import { Worker } from "bullmq";
 import { ClientePncp, criarArmazenamentoS3, criarSdk, lerConfig } from "@abby-licit/core";
 import { criarArmazemIa, criarDb } from "@abby-licit/db";
 import { classificarEdital, recolherLotes } from "./jobs/classificacao.js";
+import { lerTodasAsFontes } from "./jobs/diario.js";
 import { gerarFicha } from "./jobs/ficha.js";
 import { calcularEdital, recalcularDesatualizados } from "./jobs/ranking.js";
 import { triarEdital } from "./jobs/triagem.js";
@@ -10,6 +11,7 @@ import { conexaoRedis, criarFilas, FILAS, type JobClassificacao, type JobRanking
 import {
   criarDeps,
   criarDepsClassificacao,
+  criarDepsDiario,
   criarDepsFicha,
   criarDepsRanking,
   criarDepsTriagem,
@@ -60,7 +62,10 @@ if (config.ANTHROPIC_API_KEY) {
     config.IA_MODELO_TRIAGEM,
   );
   const ia = { sdk: criarSdk(config.ANTHROPIC_API_KEY), armazem: criarArmazemIa(db, config.FUSO) };
-  const depsFicha = criarDepsFicha(db, filas, ia, config.IA_MODELO_LEITURA, criarArmazenamentoS3(config), cliente);
+  const armazenamento = criarArmazenamentoS3(config);
+  const depsFicha = criarDepsFicha(db, filas, ia, config.IA_MODELO_LEITURA, armazenamento, cliente);
+  const depsDiario = criarDepsDiario(db, filas, ia, config.IA_MODELO_TRIAGEM, armazenamento);
+  workers.push(new Worker(FILAS.diario, async () => lerTodasAsFontes(depsDiario), { connection, concurrency: 1 }));
   // Baixa arquivos do PNCP: uma ficha por vez.
   workers.push(new Worker(FILAS.ficha, async (job) => gerarFicha(depsFicha, job.data as JobRanking), { connection, concurrency: 1 }));
   workers.push(
