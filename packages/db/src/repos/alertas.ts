@@ -115,7 +115,7 @@ export async function melhoresParaResumo(db: Db, empresaId: number, desde: Date,
   return l.map((x) => x.editalId);
 }
 
-export async function registrarFeedback(db: Db, f: { editalId: number; empresaId: number; valor: ValorFeedback }) {
+export async function registrarFeedback(db: Db, f: { editalId: number; empresaId: number; valor: ValorFeedback; usuarioId?: number }) {
   await db.insert(feedback).values(f);
 }
 

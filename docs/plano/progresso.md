@@ -22,7 +22,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [ ] T16 Leitores das cidades próximas
 - [x] T17 (2026-12-14) Alertas pelo Telegram (no lugar do AbbyChat): cliente da Bot API, textos, jobs de resumo, imediato, prazo e sistema, comandos por polling (migrações `0006` e `0007`)
 - [x] T18 (2026-12-14) Cancelada: os alertas saem pelo Telegram, sem integração com o AbbyChat
-- [ ] T19 Painel
+- [x] T19 (2026-12-14) Painel: rotas `/editais` (filtros, abas, paginação), `/editais/:id`, feedback com desfazer, `/arquivos/:id` e `/painel/saude`; telas Editais, Edital (ficha com página, PDF) e Saúde
 - [ ] T20 Feedback ajusta os termos
 - [ ] T21 Implantação, backup e monitoramento
 
@@ -86,3 +86,6 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T17: os comandos usam long polling com o `offset` só na memória; depois de um reinício, o último comando pode ser tratado de novo (`serve` e `descartar` são idempotentes). Dois workers ao mesmo tempo disputariam o polling (HTTP 409 no Telegram): manter 1 instância.
 - T17: `alerta.modelo_whatsapp` e `configuracao.whatsapp_destino` foram apagados (nunca houve envio por WhatsApp). O ranking continua pedindo alerta imediato também para dispensa com nota baixa; o resumo só lista nota >= `corte_ficha`.
 - T17: o aviso de prazo olha só editais marcados "serve" pelo comando (a tela de feedback é a T20) e calcula os dias em dias corridos, de hora em hora; um edital marcado a menos de 1 dia do encerramento só avisa "1 dia".
+- T19: o PDF abre no visualizador nativo do navegador (`iframe` com `#page=N`), por uma rota autenticada da API; sem busca no texto nem painel lateral próprio (trocar por pdf.js se fizer falta). A citação "arquivo N" da ficha é o N-ésimo arquivo da lista do edital, na ordem do cadastro.
+- T19: a aba Descartados mostra os eliminados pelo ranking e os descartados por você; os descartes da triagem (sem nota) não aparecem, só nos logs. A lista usa filtros em linha (busca, tipo, modalidade, ordem, só dispensas); UF, faixa de valor e fonte existem na API mas não na tela. Ficaram de fora o `Popover`/`Drawer` de filtros, o deslize do cartão no celular e a lista com edital ao lado em telas largas.
+- T19: o "novo" (`PontoNovo`) usa a data da última visita guardada no navegador (`abby-ultima-visita`); o prazo do cartão conta dias corridos. Vale conferir a rotina no celular de verdade (o "Pronto quando"), o que exige um usuário criado (`usuario:criar`).
