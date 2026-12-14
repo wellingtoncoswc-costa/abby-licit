@@ -27,6 +27,7 @@ Pendente: rodar `npm run spike` com a chave da API do Claude e colar o resumo aq
 | 2026-12-13 | Propostas de modalidades que não são dispensa rodam a cada 4× o intervalo de dispensas; o worker relê a configuração a cada 10 min | Atende "intervalo maior" do plano sem criar outra configuração |
 | 2026-12-13 | Medição da T11 em coleta real (publicadas de 2026-12-11, modalidades 4, 6 e 12; a 8 voltou vazia por HTTP 429 e ficou fora): 1362 editais novos, 1490 triados, 45 passaram (3,0%); 45 classificados com `claude-haiku-5-5` por US$ 0,0126 (US$ 0,00028 por edital), média de 451 tokens de entrada e 449 de saída | Projeção: cerca de 40 classificações por dia útil, perto de US$ 0,01 por dia, bem abaixo do teto de US$ 5. A saída real (449 tokens) é 3,7× a estimada no spike (120); o custo continua pequeno |
 | 2026-12-13 | O cache de prompt do bloco de sistema funciona: 42.724 tokens lidos do cache nas 45 chamadas | O prompt com os CNAEs da empresa passa do mínimo para cache |
+| 2026-12-14 | Alertas pelo bot do Telegram, no lugar do AbbyChat (WhatsApp); T18 cancelada. Comandos por long polling no worker, sem webhook | WhatsApp pede modelos aprovados pela Meta, janela de 24 h e uma tarefa no repositório do AbbyChat; o Telegram só pede um token e um id de chat, e o polling não depende do domínio nem do HTTPS da T21 |
 
 ## URLs confirmadas
 

@@ -1,4 +1,4 @@
-import { configuracaoDeColeta, type Db } from "@abby-licit/db";
+import { configuracaoDeColeta, empresasComDestino, type Db } from "@abby-licit/db";
 import type { Filas } from "./filas.js";
 
 const HORA = 3_600_000;
@@ -26,4 +26,15 @@ export async function registrarAgenda(filas: Filas, db: Db) {
   // ponytail: sondagem a cada 10 min; a API pode enfileirar "recalcular" direto se precisar de efeito imediato.
   await filas.ranking.upsertJobScheduler("recalcular-rankings", { every: 10 * MIN }, { name: "recalcular", data: {} });
   await filas.diario.upsertJobScheduler("ler-diarios", { every: HORA }, { name: "ler-diarios", data: {} });
+  // Resumo diário na hora de cada empresa (America/Bahia); prazos de hora em hora; avisos do sistema a cada 5 min.
+  for (const d of await empresasComDestino(db)) {
+    const [h, m] = d.horaResumo.split(":").map(Number);
+    await filas.alerta.upsertJobScheduler(
+      `resumo-${d.empresaId}`,
+      { pattern: `${m} ${h} * * *`, tz: "America/Bahia" },
+      { name: "resumo", data: { empresaId: d.empresaId } },
+    );
+  }
+  await filas.alerta.upsertJobScheduler("prazos", { every: HORA }, { name: "prazos", data: {} });
+  await filas.alerta.upsertJobScheduler("sistema", { every: 5 * MIN }, { name: "sistema", data: {} });
 }

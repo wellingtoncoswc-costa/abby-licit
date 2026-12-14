@@ -18,7 +18,7 @@ export default function Alertas() {
     <div>
       <div className="grid gap-6 md:grid-cols-2">
         <Campo rotulo="Horário do resumo diário (America/Bahia)" id="hora"><Input id="hora" type="time" value={c.horaResumo} onChange={(e) => r.mudar({ horaResumo: e.target.value })} /></Campo>
-        <Campo rotulo="WhatsApp de destino" id="zap"><Input id="zap" inputMode="tel" placeholder="5573999999999" value={c.whatsappDestino ?? ""} onChange={(e) => r.mudar({ whatsappDestino: e.target.value.trim() || null })} /></Campo>
+        <Campo rotulo="Chat do Telegram (id numérico)" id="telegram"><Input id="telegram" inputMode="numeric" placeholder="Mande /start ao bot para ver o seu" value={c.telegramChatId ?? ""} onChange={(e) => r.mudar({ telegramChatId: e.target.value.trim() || null })} /></Campo>
         <Deslizante rotulo="Nota mínima para entrar no resumo e na ficha" valor={c.corteFicha} onChange={(v) => r.mudar({ corteFicha: v })} />
         <Deslizante rotulo="Nota mínima para alerta imediato" valor={c.limiteAlertaImediato} onChange={(v) => r.mudar({ limiteAlertaImediato: v })} />
       </div>
@@ -28,7 +28,7 @@ export default function Alertas() {
           <NotaSelo key={i} nota={n} corteResumo={c.corteFicha} corteImediato={c.limiteAlertaImediato} />
         ))}
       </div>
-      <BarraSalvar sujo={r.sujo} salvando={salvar.isPending} onDescartar={r.descartar} onSalvar={() => salvar.mutate(pegar(c, ["horaResumo", "whatsappDestino", "corteFicha", "limiteAlertaImediato"]))} />
+      <BarraSalvar sujo={r.sujo} salvando={salvar.isPending} onDescartar={r.descartar} onSalvar={() => salvar.mutate(pegar(c, ["horaResumo", "telegramChatId", "corteFicha", "limiteAlertaImediato"]))} />
     </div>
   );
 }
