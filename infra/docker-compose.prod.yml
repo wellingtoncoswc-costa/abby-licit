@@ -62,7 +62,16 @@ services:
     networks: [interna]
     depends_on: [s3]
     restart: "no"
-    entrypoint: ["/bin/sh", "-c", "sleep 10; echo 's3.bucket.create -name abby-licit' | weed shell -master=s3:9333"]
+    # Idempotente: numa atualização o bucket já existe, e isso não pode derrubar a implantação.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        sleep 10
+        saida=$$(echo 's3.bucket.create -name abby-licit' | weed shell -master=s3:9333 2>&1)
+        echo "$$saida"
+        echo "$$saida" | grep -qE 'created bucket|already exists'
+
 
   # Passo próprio da implantação: as migrações rodam e terminam antes de a api subir.
   migrar:
