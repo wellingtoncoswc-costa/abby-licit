@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import {
   acharPar,
+  coletorDoFormato,
   chamar,
   classificarOrgao,
   diasUteisAte,
@@ -14,6 +15,7 @@ import {
   SISTEMA_AVISO,
   type Armazenamento,
   type AvisoDiario,
+  type ColetorEstruturado,
   type Ato,
   type DepsIa,
   type Edicao,
@@ -38,7 +40,8 @@ const PRIMEIRA_LEITURA_DIAS = 7;
 
 export interface DepsDiario {
   db: Db;
-  ia: DepsIa;
+  /** Nulo sem chave da IA: só as fontes em API funcionam, as de PDF falham com aviso. */
+  ia: DepsIa | null;
   /** `IA_MODELO_TRIAGEM`: ler um aviso curto não pede o modelo de leitura. */
   modelo: string;
   armazenamento: Armazenamento;
@@ -66,37 +69,49 @@ export function parseDinheiro(s: string | null): string | null {
 
 type Contexto = NonNullable<Awaited<ReturnType<typeof fonteComContexto>>>;
 
-/** Grava o aviso como edital do diário; sem par no PNCP, enfileira a triagem. */
-async function gravarAviso(deps: DepsDiario, c: Contexto, edicao: Edicao, ato: Ato, aviso: AvisoDiario) {
+interface EditalDeFonte {
+  chaveFonte: string;
+  hashConteudo: string;
+  numeroProcesso: string | null;
+  modalidade: number | null;
+  objeto: string;
+  informacaoComplementar: string | null;
+  valorEstimado: string | null;
+  dataPublicacao: Date | null;
+  dataAbertura: Date | null;
+  linkPortal: string | null;
+  bruto: unknown;
+  /** Nome do órgão como a fonte o diz, ou nulo (vale "Prefeitura de <cidade>"). */
+  orgao: string | null;
+}
+
+/** Grava o edital de uma fonte que não é o PNCP; sem par no PNCP, enfileira a triagem. Nulo se nada mudou. */
+async function gravarEdital(deps: DepsDiario, c: Contexto, e: EditalDeFonte) {
   const { db } = deps;
   const { f } = c;
-  const razaoSocial = aviso.orgao ?? `Prefeitura de ${c.cidade ?? "município"}`;
-  const abertura = aviso.data_abertura ? new Date(aviso.data_abertura) : null;
-  const dataAbertura = abertura && !Number.isNaN(abertura.getTime()) ? abertura : null;
-  const valorEstimado = parseDinheiro(aviso.valor);
-  const hashConteudo = sha(JSON.stringify([aviso.objeto, aviso.numero_processo, dataAbertura, valorEstimado]));
+  const razaoSocial = e.orgao ?? `Prefeitura de ${c.cidade ?? "município"}`;
   const { id, resultado } = await upsertEdital(
     db,
     {
       fonte: "diario",
-      chaveFonte: `${f.id}-${edicao.data}-${sha(ato.texto).slice(0, 12)}`,
-      numeroProcesso: aviso.numero_processo,
-      modalidade: aviso.modalidade ? (MODALIDADE_DIARIO[aviso.modalidade] ?? null) : null,
-      objeto: aviso.objeto!,
-      informacaoComplementar: aviso.onde_obter_edital ? `Edital: ${aviso.onde_obter_edital}` : null,
-      valorEstimado,
-      dataPublicacao: new Date(`${edicao.data}T12:00:00Z`),
-      dataAbertura,
-      // ponytail: o aviso só traz a abertura; vale como prazo até a ficha (T13) achar o encerramento.
-      dataEncerramento: dataAbertura,
-      linkPortal: edicao.url,
+      chaveFonte: e.chaveFonte,
+      numeroProcesso: e.numeroProcesso,
+      modalidade: e.modalidade,
+      objeto: e.objeto,
+      informacaoComplementar: e.informacaoComplementar,
+      valorEstimado: e.valorEstimado,
+      dataPublicacao: e.dataPublicacao,
+      dataAbertura: e.dataAbertura,
+      // ponytail: a fonte só traz a abertura; vale como prazo até a ficha (T13) achar o encerramento.
+      dataEncerramento: e.dataAbertura,
+      linkPortal: e.linkPortal,
       municipioIbge: f.municipioIbge,
       uf: c.uf,
-      hashConteudo,
-      bruto: { aviso, edicao, paginaInicial: ato.paginaInicial, paginaFinal: ato.paginaFinal },
+      hashConteudo: e.hashConteudo,
+      bruto: e.bruto,
     },
     {
-      // O diário não traz CNPJ: o órgão é identificado por município e nome.
+      // Estas fontes não trazem CNPJ: o órgão é identificado por município e nome.
       cnpj: `diario:${f.municipioIbge}:${normalizar(razaoSocial).replaceAll(" ", "-")}`,
       razaoSocial,
       esfera: "M",
@@ -107,18 +122,69 @@ async function gravarAviso(deps: DepsDiario, c: Contexto, edicao: Edicao, ato: A
   );
   if (resultado === "igual") return null;
   const par = f.municipioIbge
-    ? acharPar({ orgao: aviso.orgao, numeroProcesso: aviso.numero_processo, objeto: aviso.objeto!, dataAbertura }, await candidatosPncp(db, f.municipioIbge))
+    ? acharPar({ orgao: e.orgao, numeroProcesso: e.numeroProcesso, objeto: e.objeto, dataAbertura: e.dataAbertura }, await candidatosPncp(db, f.municipioIbge))
     : null;
   if (par) {
     await vincularEdital(db, id, par);
     return "vinculado" as const;
   }
-  await deps.enfileirarTriagem([{ editalId: id, hash: hashConteudo }]);
+  await deps.enfileirarTriagem([{ editalId: id, hash: e.hashConteudo }]);
   return "novo" as const;
+}
+
+/** Aviso lido de um ato do diário pela IA. */
+function gravarAviso(deps: DepsDiario, c: Contexto, edicao: Edicao, ato: Ato, aviso: AvisoDiario) {
+  const abertura = aviso.data_abertura ? new Date(aviso.data_abertura) : null;
+  const dataAbertura = abertura && !Number.isNaN(abertura.getTime()) ? abertura : null;
+  const valorEstimado = parseDinheiro(aviso.valor);
+  return gravarEdital(deps, c, {
+    chaveFonte: `${c.f.id}-${edicao.data}-${sha(ato.texto).slice(0, 12)}`,
+    hashConteudo: sha(JSON.stringify([aviso.objeto, aviso.numero_processo, dataAbertura, valorEstimado])),
+    numeroProcesso: aviso.numero_processo,
+    modalidade: aviso.modalidade ? (MODALIDADE_DIARIO[aviso.modalidade] ?? null) : null,
+    objeto: aviso.objeto!,
+    informacaoComplementar: aviso.onde_obter_edital ? `Edital: ${aviso.onde_obter_edital}` : null,
+    valorEstimado,
+    dataPublicacao: new Date(`${edicao.data}T12:00:00Z`),
+    dataAbertura,
+    linkPortal: edicao.url,
+    bruto: { aviso, edicao, paginaInicial: ato.paginaInicial, paginaFinal: ato.paginaFinal },
+    orgao: aviso.orgao,
+  });
+}
+
+/** Fonte em API: os editais já vêm prontos, sem PDF nem IA. */
+async function processarEstruturado(deps: DepsDiario, c: Contexto, coletor: ColetorEstruturado, agora: Date) {
+  const { f } = c;
+  if (!f.codigoOrgao) throw new Error("a fonte não tem o código do órgão");
+  const { editais, invalidos } = await coletor.coletar({ url: f.url, codigoOrgao: f.codigoOrgao }, agora);
+  if (invalidos > 0) deps.log?.(`fonte ${f.id}: ${invalidos} linha(s) inválida(s) ignorada(s)`);
+  let novos = 0;
+  let vinculados = 0;
+  for (const e of editais) {
+    const r = await gravarEdital(deps, c, {
+      chaveFonte: `${coletor.formato}-${f.codigoOrgao}-${e.chave}`,
+      hashConteudo: sha(JSON.stringify([e.objeto, e.numeroProcesso, e.modalidade, e.dataAbertura])),
+      numeroProcesso: e.numeroProcesso,
+      modalidade: e.modalidade,
+      objeto: e.objeto,
+      informacaoComplementar: null,
+      valorEstimado: null,
+      dataPublicacao: e.dataPublicacao,
+      dataAbertura: e.dataAbertura,
+      linkPortal: coletor.linkPortal(f),
+      bruto: e.bruto,
+      orgao: null,
+    });
+    if (r) novos++;
+    if (r === "vinculado") vinculados++;
+  }
+  return { novos, vinculados };
 }
 
 async function processarEdicao(deps: DepsDiario, c: Contexto, edicao: Edicao) {
   const { db, armazenamento } = deps;
+  if (!deps.ia) throw new Error("sem ANTHROPIC_API_KEY: não dá para ler diário em PDF");
   const leitor = leitorDoFormato(c.f.formato);
   const bytes = await leitor.baixar(edicao);
   await armazenamento.put(`diarios/${c.f.id}/${edicao.data}-${sha(edicao.url).slice(0, 10)}.pdf`, bytes, "application/pdf");
@@ -161,16 +227,24 @@ export async function lerFonte(deps: DepsDiario, fonteId: number): Promise<Resul
   const { f } = c;
   const r: ResultadoFonte = { edicoes: 0, avisos: 0, vinculados: 0 };
   let ultima = f.ultimaEdicaoEm;
+  const coletor = coletorDoFormato(f.formato);
   try {
-    const desde = f.ultimaEdicaoEm ?? new Date(agora().getTime() - PRIMEIRA_LEITURA_DIAS * DIA_MS);
-    for (const edicao of await leitorDoFormato(f.formato).listarEdicoes(f, desde)) {
-      if (await edicaoExiste(db, f.id, edicao.url)) continue;
-      const x = await processarEdicao(deps, c, edicao);
-      r.edicoes++;
-      r.avisos += x.avisos;
-      r.vinculados += x.vinculados;
-      const data = new Date(`${edicao.data}T12:00:00Z`);
-      if (!ultima || data > ultima) ultima = data;
+    if (coletor) {
+      const x = await processarEstruturado(deps, c, coletor, agora());
+      r.avisos = x.novos;
+      r.vinculados = x.vinculados;
+      if (x.novos > 0) ultima = agora();
+    } else {
+      const desde = f.ultimaEdicaoEm ?? new Date(agora().getTime() - PRIMEIRA_LEITURA_DIAS * DIA_MS);
+      for (const edicao of await leitorDoFormato(f.formato).listarEdicoes(f, desde)) {
+        if (await edicaoExiste(db, f.id, edicao.url)) continue;
+        const x = await processarEdicao(deps, c, edicao);
+        r.edicoes++;
+        r.avisos += x.avisos;
+        r.vinculados += x.vinculados;
+        const data = new Date(`${edicao.data}T12:00:00Z`);
+        if (!ultima || data > ultima) ultima = data;
+      }
     }
   } catch (e) {
     const falhas = f.falhasSeguidas + 1;
@@ -180,8 +254,9 @@ export async function lerFonte(deps: DepsDiario, fonteId: number): Promise<Resul
     return { ...r, falhou: (e as Error).message };
   }
   await atualizarFonte(db, f.id, { falhasSeguidas: 0, ultimaLeituraEm: agora(), ultimaEdicaoEm: ultima });
+  // Uma API que não traz nada novo por dias é normal em cidade pequena; só diário em PDF dispara o alerta de silêncio.
   const diasSemEdicao = diasUteisAte(ultima ?? f.criadoEm, agora());
-  if (diasSemEdicao >= c.diasSemEdicao) {
+  if (!coletor && diasSemEdicao >= c.diasSemEdicao) {
     await alertarFonte(db, f.empresaId, f.id, "sem-edicao", `O diário ${f.url} está há ${diasSemEdicao} dias úteis sem edição nova.`);
   }
   return r;

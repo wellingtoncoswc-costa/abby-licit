@@ -136,7 +136,7 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("diários", () => {
     expect(tr?.motivoDescarte).toBeNull();
     expect(t.passaram).toBe(1);
     await classificarEdital(
-      { db: base.db, ia: deps.ia, modelo: "claude-haiku-5-5", enfileirarRanking: async () => {}, adiar: async () => {}, agora: () => AGORA },
+      { db: base.db, ia: deps.ia!, modelo: "claude-haiku-5-5", enfileirarRanking: async () => {}, adiar: async () => {}, agora: () => AGORA },
       { editalId: e!.id, empresaId },
     );
     await calcularEdital({ db: base.db, enfileirarFicha: async () => {}, enfileirarAlerta: async () => {}, agora: () => AGORA }, { editalId: e!.id, empresaId });

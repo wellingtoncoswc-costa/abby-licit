@@ -113,6 +113,12 @@ Não traz data. Os mais novos em 2026-12-14: 007/2026 (id 669737, arquivo .zip),
 
 `/api/Contrato`, `/api/AtosAdministrativos`, `/api/Decretos`, `/api/Leis`, `/api/Portarias` e outros dados do portal. Não são necessários para achar licitações.
 
+## Implementação (T15)
+
+- Coletor: `packages/core/src/diarios/formatos/imap-transparencia.ts` (`criarColetorImap`), registrado no worker. O job `diario` o executa de hora em hora, com `fonte_diario.formato = "imap-transparencia"` e `codigo_orgao = "1686"` (já no seed de exemplo).
+- Fixtures fictícias no formato real: `packages/core/test/__fixtures__/imap/licitacoes.json`; as linhas reais de dispensas estão em `contratacao-direta.json`.
+- Lê só licitações "Em Andamento" cadastradas há até 90 dias ou com sessão futura, e contratações diretas "Em Andamento" (`tabela: 2`). Datas sem fuso são lidas como horário de Bahia (UTC-3), o que mantém `dataLicitacao` coerente com o portal; o fuso real da API continua não confirmado.
+
 ## Do edital ao PDF
 
 - A página `https://transparencia.itabela.ba.gov.br/editais-licitacoes` lista os mesmos editais, com data de publicação, e tem botões "Visualizar" (PDF) e "Baixar" (zip). A tabela diz "Última atualização: 26/11/2026 às 10:23:55", o mesmo horário do `dat_ini_lic` da 007/2026.

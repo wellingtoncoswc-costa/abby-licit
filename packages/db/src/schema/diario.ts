@@ -10,6 +10,8 @@ export const fonteDiario = pgTable("fonte_diario", {
   municipioIbge: integer("municipio_ibge").references(() => municipio.codigoIbge),
   url: text("url").notNull(),
   formato: text("formato"),
+  // Código do órgão na fonte, quando ela é uma API (`cod_orgao_org` da IMAP).
+  codigoOrgao: text("codigo_orgao"),
   ativo: boolean("ativo").notNull().default(true),
   ultimaEdicaoEm: timestamp("ultima_edicao_em", { withTimezone: true }),
   ultimaLeituraEm: timestamp("ultima_leitura_em", { withTimezone: true }),

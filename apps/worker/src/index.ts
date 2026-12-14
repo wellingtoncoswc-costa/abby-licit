@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { ClientePncp, criarArmazenamentoS3, criarSdk, lerConfig } from "@abby-licit/core";
+import { ClientePncp, criarArmazenamentoS3, criarColetorImap, criarSdk, lerConfig, registrarColetor } from "@abby-licit/core";
 import { criarArmazemIa, criarDb } from "@abby-licit/db";
 import { classificarEdital, recolherLotes } from "./jobs/classificacao.js";
 import { alertaImediato, avisosDePrazo, avisosDoSistema, resumoDiario } from "./jobs/alertas.js";
@@ -23,6 +23,7 @@ import {
   type DadosPublicadas,
 } from "./processadores.js";
 
+registrarColetor(criarColetorImap());
 const config = lerConfig();
 const { db, pool } = criarDb(config.DATABASE_URL);
 const connection = conexaoRedis(config.REDIS_URL);
@@ -55,19 +56,15 @@ const workers = [
     { connection, concurrency: 2 },
   ),
 ];
+// Diários em PDF precisam da IA; fontes em API (Itabela, pela IMAP) não, então esta fila sobe sempre.
+const ia = config.ANTHROPIC_API_KEY ? { sdk: criarSdk(config.ANTHROPIC_API_KEY), armazem: criarArmazemIa(db, config.FUSO) } : null;
+const armazenamento = criarArmazenamentoS3(config);
+const depsDiario = criarDepsDiario(db, filas, ia, config.IA_MODELO_TRIAGEM, armazenamento);
+workers.push(new Worker(FILAS.diario, async () => lerTodasAsFontes(depsDiario), { connection, concurrency: 1 }));
 // Sem chave não há classificação: a fila fica esperando em vez de falhar cada edital.
-if (config.ANTHROPIC_API_KEY) {
-  const depsClassificacao = criarDepsClassificacao(
-    db,
-    filas,
-    { sdk: criarSdk(config.ANTHROPIC_API_KEY), armazem: criarArmazemIa(db, config.FUSO) },
-    config.IA_MODELO_TRIAGEM,
-  );
-  const ia = { sdk: criarSdk(config.ANTHROPIC_API_KEY), armazem: criarArmazemIa(db, config.FUSO) };
-  const armazenamento = criarArmazenamentoS3(config);
+if (ia) {
+  const depsClassificacao = criarDepsClassificacao(db, filas, ia, config.IA_MODELO_TRIAGEM);
   const depsFicha = criarDepsFicha(db, filas, ia, config.IA_MODELO_LEITURA, armazenamento, cliente);
-  const depsDiario = criarDepsDiario(db, filas, ia, config.IA_MODELO_TRIAGEM, armazenamento);
-  workers.push(new Worker(FILAS.diario, async () => lerTodasAsFontes(depsDiario), { connection, concurrency: 1 }));
   // Baixa arquivos do PNCP: uma ficha por vez.
   workers.push(new Worker(FILAS.ficha, async (job) => gerarFicha(depsFicha, job.data as JobRanking), { connection, concurrency: 1 }));
   workers.push(

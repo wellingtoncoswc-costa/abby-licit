@@ -26,3 +26,4 @@ export * from "./ia/prompts/aviso-diario.js";
 export * from "./alertas/telegram.js";
 export * from "./alertas/montar.js";
 export * from "./alertas/comandos.js";
+export * from "./diarios/formatos/imap-transparencia.js";
