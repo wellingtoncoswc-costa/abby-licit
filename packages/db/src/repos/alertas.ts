@@ -127,3 +127,33 @@ export async function marcadosServeAbertos(db: Db, empresaId: number, dias: numb
     where f.valor = 'serve' and e.data_encerramento > now() and e.data_encerramento <= now() + make_interval(days => ${dias})`);
   return (r.rows as { editalId: number }[]).map((x) => x.editalId);
 }
+
+/** Alerta de sistema identificado por `chave`; não repete a mesma chave para a empresa dentro de `horas` horas. Devolve se criou. */
+export async function alertarSistema(db: Db, empresaId: number, chave: string, mensagem: string, horas = 24) {
+  const [repetido] = await db
+    .select({ id: alerta.id })
+    .from(alerta)
+    .where(
+      and(
+        eq(alerta.empresaId, empresaId),
+        eq(alerta.tipo, "sistema"),
+        sql`${alerta.payload}->>'chave' = ${chave}`,
+        gt(alerta.criadoEm, sql`now() - make_interval(hours => ${horas})`),
+      ),
+    )
+    .limit(1);
+  if (repetido) return false;
+  await db.insert(alerta).values({ empresaId, tipo: "sistema", payload: { chave, mensagem } });
+  return true;
+}
+
+/** Quando a última coleta do PNCP terminou com sucesso. */
+export async function ultimaColetaComSucesso(db: Db) {
+  // Em milissegundos: a consulta crua devolve timestamp como texto.
+  const [r] = (await db.execute(sql`select (extract(epoch from max(criado_em)) * 1000)::float8 as ms from execucao_coleta where sucesso`)).rows as { ms: number | null }[];
+  return r?.ms != null ? new Date(r.ms) : null;
+}
+
+export async function empresasComConfiguracao(db: Db) {
+  return (await db.select({ empresaId: configuracao.empresaId }).from(configuracao)).map((x) => x.empresaId);
+}

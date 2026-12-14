@@ -24,7 +24,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T18 (2026-12-14) Cancelada: os alertas saem pelo Telegram, sem integração com o AbbyChat
 - [x] T19 (2026-12-14) Painel: rotas `/editais` (filtros, abas, paginação), `/editais/:id`, feedback com desfazer, `/arquivos/:id` e `/painel/saude`; telas Editais, Edital (ficha com página, PDF) e Saúde
 - [x] T20 (2026-12-14) Feedback ajusta os termos: `sugerirTermos` no core, tabela `sugestao_termo` única por CNAE/termo/tipo (migração `0009`), job semanal (segunda, 3h), rotas de aceitar e recusar, sugestões na aba CNAEs e a relevância do topo por dia na Saúde
-- [ ] T21 Implantação, backup e monitoramento
+- [x] T21 (2026-12-14, repositório e testes) Implantação, backup e monitoramento: Dockerfiles (api, worker com poppler e tesseract, web), `docker-compose.prod.yml`, vhost de exemplo do Nginx, `backup.sh` com restauração testada e `docs/operacao.md`; alerta de coleta parada. Falta aplicar no servidor (Nginx, certificado e cron: passos 5 e 6 de `docs/operacao.md`)
 
 ## Fase 2
 
@@ -101,3 +101,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T20: a métrica da Saúde conta, por dia (Bahia) em que o edital entrou no ranking, os 10 de maior nota e o último feedback de cada um; a meta do MVP ("a maioria do topo marcada como relevante por duas semanas") precisa de você usando os botões.
 - Wellington (T16): abrir a página "Dados abertos" do portal de transparência de Itapebi, Pau Brasil, Itaju do Colônia, São José da Vitória, Firmino Alves e Floresta Azul (`https://transparencia.<cidade>.ba.gov.br`), copiar o `cod_orgao_org` de cada uma e cadastrar em Configurações > Diários (formato `imap-transparencia`). Tem de ser feito no navegador (a página é montada por JavaScript). Também conferir se `diariomunicipal.com.br` abre daí e o que o `robots.txt` dele diz (daqui a conexão é recusada).
 - T16: a cobertura do PNCP por cidade vem de `npm run cobertura-pncp` (35 min, uma chamada por cidade e modalidade, pausa de 2,5 s); é um piso, pois só conta o que foi publicado no PNCP. `ClientePncp.contar` lê só a primeira página para isso.
+- Wellington (T21): no servidor, rodar com `sudo` o passo 5 de `docs/operacao.md` (vhost do Nginx e certificado do certbot para `abbylicit.abbysystems.com.br`); eu não tenho `sudo` aqui. Criar o `infra/.env` de produção com segredos novos (nunca os do desenvolvimento) e, para o backup valer de verdade, um bucket em outro servidor (`BACKUP_S3_*`).
+- T21: a pilha foi construída e testada aqui com um projeto Compose descartável (migração, API saudável, painel, login com cookie `Secure`, coleta real do PNCP com 306 editais, backup, restauração com contagens iguais e alerta de falha do backup). Esse teste foi apagado (`down -v`); a produção ainda não foi subida. A primeira coleta começa assim que o worker sobe e pode levar 429 do PNCP por um tempo.
+- T21: o `s3` (SeaweedFS) não tem login e fica só na rede interna do projeto; o `pg_dump` não guarda os PDFs (o PNCP os devolve). As imagens somam cerca de 1,4 GB e usam o `tsx` em produção (sem etapa de build do TypeScript).
+- T21: "o sistema roda por uma semana sem intervenção" (o "Pronto quando") só se confirma depois de subir em produção e deixar uma semana.

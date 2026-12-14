@@ -5,6 +5,7 @@ import { classificarEdital, recolherLotes } from "./jobs/classificacao.js";
 import { alertaImediato, avisosDePrazo, avisosDoSistema, resumoDiario } from "./jobs/alertas.js";
 import { ouvirComandos } from "./jobs/comandos.js";
 import { lerTodasAsFontes } from "./jobs/diario.js";
+import { verificarColeta } from "./jobs/monitoramento.js";
 import { gerarSugestoes } from "./jobs/sugestoes.js";
 import { gerarFicha } from "./jobs/ficha.js";
 import { calcularEdital, recalcularDesatualizados } from "./jobs/ranking.js";
@@ -25,6 +26,7 @@ import {
 } from "./processadores.js";
 
 registrarColetor(criarColetorImap());
+const inicio = new Date();
 const config = lerConfig();
 const { db, pool } = criarDb(config.DATABASE_URL);
 const connection = conexaoRedis(config.REDIS_URL);
@@ -56,6 +58,7 @@ const workers = [
     async (job) => {
       if (job.name === "recalcular") return recalcularDesatualizados(depsRanking);
       if (job.name === "sugerir-termos") return gerarSugestoes(db);
+      if (job.name === "monitorar") return verificarColeta({ db, inicio });
       return calcularEdital(depsRanking, job.data as JobRanking);
     },
     { connection, concurrency: 2 },

@@ -1,0 +1,120 @@
+# Produção do Abby Licit, num projeto Compose separado dos outros sistemas da máquina.
+# Uso: docker compose -f infra/docker-compose.prod.yml --env-file infra/.env up -d --build
+# Só a api e o painel publicam porta, e só em 127.0.0.1 (o Nginx do servidor faz o HTTPS). Veja docs/operacao.md.
+name: abby-licit-prod
+
+x-comum: &comum
+  restart: unless-stopped
+  networks: [interna]
+
+x-ambiente: &ambiente
+  NODE_ENV: production
+  DATABASE_URL: postgres://abby:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD em infra/.env}@postgres:5432/abby_licit
+  REDIS_URL: redis://redis:6379
+  # O armazenamento só existe na rede interna, sem porta publicada; a chave existe porque o cliente S3 exige uma.
+  S3_ENDPOINT: http://s3:8333
+  S3_REGIAO: us-east-1
+  S3_BUCKET: abby-licit
+  S3_ACCESS_KEY: abby
+  S3_SECRET_KEY: interno-sem-acesso-externo
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  IA_MODELO_TRIAGEM: ${IA_MODELO_TRIAGEM:?defina IA_MODELO_TRIAGEM em infra/.env}
+  IA_MODELO_LEITURA: ${IA_MODELO_LEITURA:?defina IA_MODELO_LEITURA em infra/.env}
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+  SESSAO_SEGREDO: ${SESSAO_SEGREDO:?defina SESSAO_SEGREDO em infra/.env (32 caracteres ou mais)}
+  FUSO: America/Bahia
+  WEB_ORIGEM: ${WEB_ORIGEM:?defina WEB_ORIGEM em infra/.env}
+
+services:
+  postgres:
+    <<: *comum
+    image: pgvector/pgvector@sha256:a36250871de0833b8757561c72f2477ef1ddd1101afa4e617fb552e0de514c6b # pg16
+    environment:
+      POSTGRES_USER: abby
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD em infra/.env}
+      POSTGRES_DB: abby_licit
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U abby -d abby_licit"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    <<: *comum
+    image: redis:7
+    # As filas têm de sobreviver a um reinício.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  # SeaweedFS no lugar do MinIO (que deixou de publicar imagens), como no desenvolvimento.
+  s3:
+    <<: *comum
+    image: chrislusf/seaweedfs@sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f
+    command: server -dir=/data -s3 -s3.port=8333 -ip.bind=0.0.0.0
+    volumes: [s3data:/data]
+
+  s3-bucket:
+    image: chrislusf/seaweedfs@sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f
+    networks: [interna]
+    depends_on: [s3]
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c", "sleep 10; echo 's3.bucket.create -name abby-licit' | weed shell -master=s3:9333"]
+
+  # Passo próprio da implantação: as migrações rodam e terminam antes de a api subir.
+  migrar:
+    image: abby-licit-api:prod
+    build: { context: .., dockerfile: infra/Dockerfile.api }
+    networks: [interna]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment: *ambiente
+    command: ["npm", "run", "db:migrate", "-w", "@abby-licit/db"]
+
+  api:
+    <<: *comum
+    image: abby-licit-api:prod
+    build: { context: .., dockerfile: infra/Dockerfile.api }
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      s3-bucket: { condition: service_completed_successfully }
+    environment:
+      <<: *ambiente
+      API_PORTA: "3000"
+    ports: ["127.0.0.1:${API_PORTA_HOST:-18210}:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/saude').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      retries: 5
+      start_period: 20s
+
+  worker:
+    <<: *comum
+    image: abby-licit-worker:prod
+    build: { context: .., dockerfile: infra/Dockerfile.worker }
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      s3-bucket: { condition: service_completed_successfully }
+    environment: *ambiente
+    # Deixa o job atual terminar antes de parar.
+    stop_grace_period: 60s
+
+  web:
+    <<: *comum
+    image: abby-licit-web:prod
+    build: { context: .., dockerfile: infra/Dockerfile.web }
+    ports: ["127.0.0.1:${WEB_PORTA_HOST:-18211}:8080"]
+
+networks:
+  interna:
+
+volumes:
+  pgdata:
+  redisdata:
+  s3data:

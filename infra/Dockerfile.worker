@@ -1,0 +1,11 @@
+# Worker (BullMQ). Leitura de PDF: poppler-utils (pdftotext, pdftoppm) e tesseract com idioma português.
+FROM node:24-bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-por \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY . .
+RUN npm ci --include=dev && npm cache clean --force
+ENV NODE_ENV=production
+USER node
+CMD ["node", "--import", "tsx", "apps/worker/src/index.ts"]
