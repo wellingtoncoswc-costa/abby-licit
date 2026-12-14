@@ -102,6 +102,7 @@ export interface Saude {
   custo: { hojeUsd: string; mesUsd: string; tetoDiaUsd: string; porDia: { dia: string; usd: string }[] };
   alertasSistema: { id: number; situacao: string; payload: { mensagem?: string } | null; criadoEm: string }[];
   alertasEnviadosHoje: number;
+  relevanciaTopo: { dia: string; serve: number; nao_serve: number }[];
 }
 
 export interface Filtros {

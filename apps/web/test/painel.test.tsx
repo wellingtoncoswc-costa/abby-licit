@@ -156,3 +156,54 @@ describe("tela Edital", () => {
     expect(screen.getByText("Item 12")).toBeInTheDocument();
   });
 });
+
+describe("sugestões de termos na aba CNAEs", () => {
+  const cnae = { id: 7, codigo: "9511-8/00", descricao: "Reparação de computadores", tipo: "servico_presencial", principal: false, exigeCompra: false };
+  const sugestoes = [
+    { id: 5, termo: "ambulancia", tipo: "excluir", evidencias: 4 },
+    { id: 6, termo: "help desk", tipo: "incluir", evidencias: 3 },
+  ];
+
+  it("mostra as sugestões do CNAE e aceitar e recusar chamam a API", async () => {
+    const chamadas = falsificarApi({ "GET /cnaes": [cnae], "GET /cnaes/7/termos": [], "GET /cnaes/7/sugestoes": sugestoes, "POST /sugestoes/5/aceitar": null, "POST /sugestoes/6/recusar": null });
+    const { default: Cnaes } = await import("../src/paginas/configuracoes/Cnaes");
+    renderizarEm(<Cnaes />, "/");
+    const bloco = await screen.findByRole("region", { name: /sugestões para o cnae 9511/i });
+    expect(within(bloco).getByText("ambulancia")).toBeInTheDocument();
+    expect(within(bloco).getByText(/em 4 editais/)).toBeInTheDocument();
+    expect(within(bloco).getByText("help desk")).toBeInTheDocument();
+
+    const itens = within(bloco).getAllByRole("listitem");
+    await userEvent.click(within(itens[0]!).getByRole("button", { name: "Aceitar" }));
+    await waitFor(() => expect(chamadas.some((c) => c.metodo === "POST" && c.caminho === "/sugestoes/5/aceitar")).toBe(true));
+    await userEvent.click(within(itens[1]!).getByRole("button", { name: "Recusar" }));
+    await waitFor(() => expect(chamadas.some((c) => c.metodo === "POST" && c.caminho === "/sugestoes/6/recusar")).toBe(true));
+  });
+
+  it("sem sugestões o bloco não aparece", async () => {
+    falsificarApi({ "GET /cnaes": [cnae], "GET /cnaes/7/termos": [], "GET /cnaes/7/sugestoes": [] });
+    const { default: Cnaes } = await import("../src/paginas/configuracoes/Cnaes");
+    renderizarEm(<Cnaes />, "/");
+    await screen.findByText("9511-8/00");
+    expect(screen.queryByRole("region", { name: /sugestões/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("tela Saúde", () => {
+  it("mostra a relevância do topo por dia", async () => {
+    falsificarApi({
+      "GET /painel/saude": {
+        coletas: [],
+        diarios: [],
+        custo: { hojeUsd: "0", mesUsd: "0", tetoDiaUsd: "5.00", porDia: [] },
+        alertasSistema: [],
+        alertasEnviadosHoje: 0,
+        relevanciaTopo: [{ dia: "2026-12-14", serve: 6, nao_serve: 2 }],
+      },
+    });
+    const { default: Saude } = await import("../src/paginas/Saude");
+    renderizarEm(<Saude />, "/saude");
+    expect(await screen.findByText("6 serve · 2 não serve")).toBeInTheDocument();
+    expect(screen.getByText("14/12")).toBeInTheDocument();
+  });
+});

@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "../cliente.js";
 import { cnaeTermo, empresaCnae, sugestaoTermo } from "../schema/index.js";
 
@@ -9,7 +9,7 @@ export interface AmostraCnae {
   naoServe: string[];
   serve: string[];
   servePelaIa: string[];
-  /** Termos do CNAE e sugestões já feitas (aceitas, recusadas ou pendentes). */
+  /** Termos do CNAE e sugestões já decididas (aceitas ou recusadas). */
   existentes: string[];
 }
 
@@ -24,7 +24,8 @@ interface LinhaFeedback {
 export async function amostrasDeFeedback(db: Db): Promise<AmostraCnae[]> {
   const cnaes = await db.select().from(empresaCnae);
   const termos = await db.select({ cnae: cnaeTermo.empresaCnaeId, termo: cnaeTermo.termo }).from(cnaeTermo);
-  const sugeridos = await db.select({ cnae: sugestaoTermo.empresaCnaeId, termo: sugestaoTermo.termo }).from(sugestaoTermo);
+  // As pendentes ficam de fora: são refeitas a cada rodada, com as evidências novas.
+  const sugeridos = await db.select({ cnae: sugestaoTermo.empresaCnaeId, termo: sugestaoTermo.termo }).from(sugestaoTermo).where(ne(sugestaoTermo.situacao, "pendente"));
   const r: AmostraCnae[] = [];
   for (const empresaId of new Set(cnaes.map((c) => c.empresaId))) {
     const linhas = (

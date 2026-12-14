@@ -1,7 +1,7 @@
 import argon2 from "argon2";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { criarBaseDeTeste } from "@abby-licit/db/teste";
-import { configuracao, editalArquivo, empresa, ficha, salvarClassificacao, salvarRanking, semearMunicipios, upsertEdital, usuario, usuarioEmpresa } from "@abby-licit/db";
+import { configuracao, editalArquivo, empresa, empresaCnae, gravarSugestao, ficha, salvarClassificacao, salvarRanking, semearMunicipios, upsertEdital, usuario, usuarioEmpresa } from "@abby-licit/db";
 import { contratacaoParaEdital, type Contratacao } from "@abby-licit/core";
 import { SessoesMemoria } from "../src/auth/sessao.js";
 import { criarServidor } from "../src/servidor.js";
@@ -153,6 +153,35 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("api do painel", () => {
     expect(ok.headers["content-type"]).toBe("application/pdf");
     expect(ok.body).toContain("%PDF");
     expect((await get(`/arquivos/${a!.id}`, cookieB)).statusCode).toBe(404);
+  });
+
+  it("sugestões: lista as pendentes do CNAE, aceita (cria o termo) e recusa; outra empresa não vê", async () => {
+    const [c] = await base.db.insert(empresaCnae).values({ empresaId, codigo: "9511-8/00", descricao: "Reparação", tipo: "servico_presencial" }).returning();
+    await gravarSugestao(base.db, { empresaCnaeId: c!.id, termo: "ambulancia", tipo: "excluir", evidencias: 4 });
+    await gravarSugestao(base.db, { empresaCnaeId: c!.id, termo: "pneus", tipo: "excluir", evidencias: 3 });
+    const lista = (await get(`/cnaes/${c!.id}/sugestoes`)).json();
+    expect(lista).toMatchObject([{ termo: "ambulancia", evidencias: 4 }, { termo: "pneus", evidencias: 3 }]);
+    expect((await get(`/cnaes/${c!.id}/sugestoes`, cookieB)).json()).toEqual([]);
+
+    const post = (url: string, ck = cookie) => app.inject({ method: "POST", url, headers: { cookie: ck } });
+    expect((await post(`/sugestoes/${lista[0].id}/aceitar`, cookieB)).statusCode).toBe(404);
+    expect((await post(`/sugestoes/${lista[0].id}/aceitar`)).statusCode).toBe(204);
+    expect((await post(`/sugestoes/${lista[1].id}/recusar`)).statusCode).toBe(204);
+    expect((await get(`/cnaes/${c!.id}/sugestoes`)).json()).toEqual([]);
+    const termos = (await get(`/cnaes/${c!.id}/termos`)).json();
+    expect(termos).toMatchObject([{ termo: "ambulancia", tipo: "excluir", origem: "feedback" }]);
+    expect((await post("/sugestoes/999999/aceitar")).statusCode).toBe(404);
+  });
+
+  it("saúde mostra, por dia, quantos dos 10 primeiros foram 'serve' e 'não serve'", async () => {
+    const ids = [await criar(60, 90), await criar(61, 80), await criar(62, 70)];
+    const marcar = (id: number, valor: string) => app.inject({ method: "POST", url: `/editais/${id}/feedback`, headers: { cookie }, payload: { valor } });
+    await marcar(ids[0]!, "serve");
+    await marcar(ids[1]!, "nao_serve");
+    const hoje = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Bahia" }).format(new Date());
+    const dia = (await get("/painel/saude")).json().relevanciaTopo.find((d: { dia: string }) => d.dia === hoje);
+    expect(dia.serve).toBeGreaterThanOrEqual(1);
+    expect(dia.nao_serve).toBeGreaterThanOrEqual(1);
   });
 
   it("saúde traz coletas, diários, custo e alertas do sistema", async () => {

@@ -23,7 +23,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T17 (2026-12-14) Alertas pelo Telegram (no lugar do AbbyChat): cliente da Bot API, textos, jobs de resumo, imediato, prazo e sistema, comandos por polling (migrações `0006` e `0007`)
 - [x] T18 (2026-12-14) Cancelada: os alertas saem pelo Telegram, sem integração com o AbbyChat
 - [x] T19 (2026-12-14) Painel: rotas `/editais` (filtros, abas, paginação), `/editais/:id`, feedback com desfazer, `/arquivos/:id` e `/painel/saude`; telas Editais, Edital (ficha com página, PDF) e Saúde
-- [ ] T20 Feedback ajusta os termos
+- [x] T20 (2026-12-14) Feedback ajusta os termos: `sugerirTermos` no core, tabela `sugestao_termo` única por CNAE/termo/tipo (migração `0009`), job semanal (segunda, 3h), rotas de aceitar e recusar, sugestões na aba CNAEs e a relevância do topo por dia na Saúde
 - [ ] T21 Implantação, backup e monitoramento
 
 ## Fase 2
@@ -96,3 +96,6 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T15: a API da IMAP não traz valor; o edital entra com valor nulo (a triagem não filtra por valor nesse caso). A sessão serve de prazo (`data_encerramento`). O PDF do edital de Itabela ainda não tem endereço confirmado (ver `docs/diarios/itabela.md`), então a ficha (T13) não roda para eles.
 - T15: o vínculo com o PNCP agora exige o mesmo prefixo de processo (`DISP017/2026` não casa com `PP017/2026`), ou objeto parecido quando um dos lados vem sem prefixo. Isso vale também para os diários em PDF da T14.
 - T16: cada cidade que usar a IMAP precisa só do `cod_orgao_org` (página "Dados abertos" do portal de transparência dela) cadastrado em Configurações > Diários com o formato `imap-transparencia`; conferir também o `robots.txt` e os termos de cada portal.
+- T20: a sugestão sai de três editais (`minimo`) com a mesma palavra ou par de palavras no objeto, e só considera o objeto (não os itens). Excluir: três "não serve" e nenhum "serve" do CNAE. Incluir: três "serve" que o filtro por termos não achou e só a IA ligou ao CNAE, sem nenhum "não serve". O "não serve" de um edital vale para os CNAEs que a IA ou os termos ligaram a ele. "Descartar" não conta como sugestão (é só tirar da lista).
+- T20: sugestão pendente que deixa de se sustentar (por exemplo, apareceu um "serve") continua na lista até você recusar; aceita e recusada nunca voltam. Termo aceito vale no filtro em até 5 minutos (cache dos perfis da triagem) e só para editais novos.
+- T20: a métrica da Saúde conta, por dia (Bahia) em que o edital entrou no ranking, os 10 de maior nota e o último feedback de cada um; a meta do MVP ("a maioria do topo marcada como relevante por duas semanas") precisa de você usando os botões.
