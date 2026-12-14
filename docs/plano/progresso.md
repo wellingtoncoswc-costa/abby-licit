@@ -18,7 +18,7 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - [x] T12 (2026-12-14) Ranking: critérios e `calcularRanking` em `core/ranking`, job `ranking` (grava nota, pede ficha e alerta), faixas de frete na configuração (migração `0004`), recálculo quando a configuração muda
 - [x] T13 (2026-12-14) Ficha resumida: extração de PDF com OCR e armazenamento S3 no core, prompt com arquivo e página por campo, job `ficha` (até 3 arquivos, edital e TR primeiro), eliminação por visita técnica obrigatória fora do raio
 - [x] T14 (2026-12-14) Estrutura dos leitores de diários: `LeitorDiario` e registro por formato, recorte de atos, prompt do aviso, job `diario` (edição → atos → IA → edital `diario` → triagem), vínculo com o PNCP, vigilância por falhas e dias sem edição (migração `0005`)
-- [ ] T15 Levantamento e leitor do diário de Itabela
+- [ ] T15 Levantamento e leitor do diário de Itabela — **parada em 2026-12-14**: o diário fica em `diario.io.org.br/349`, cujo `robots.txt` veda agentes automatizados (ver `docs/diarios/itabela.md`)
 - [ ] T16 Leitores das cidades próximas
 - [ ] T17 Alertas no Abby Licit
 - [ ] T18 Lado AbbyChat da integração (repositório abby-chat)
@@ -82,3 +82,4 @@ Uma linha por tarefa; marque com a data quando o PR entrar.
 - T14: o diário não traz CNPJ, então o órgão do diário é gravado com a chave `diario:<ibge>:<nome>` no lugar do CNPJ (coluna `orgao.cnpj`). Com o aviso, `data_encerramento` recebe a data de abertura até a ficha achar o encerramento.
 - T14: os limites de vigilância estão em `configuracao` (`diario_falhas_max` = 3, `diario_dias_sem_edicao` = 5), sem tela ainda. A leitura de diário usa `IA_MODELO_TRIAGEM`; retificação e adiamento são recortados como atos mas não vão para a IA (T30).
 - T14: o ranking de um edital de diário vinculado ao PNCP não é calculado (só o do PNCP); "mostra as duas fontes" fica para o painel (T19).
+- Wellington (T15): decidir como seguir com o diário de Itabela, que a plataforma `diario.io.org.br` veda para robôs por `robots.txt`: pedir autorização (à plataforma ou à prefeitura), ler o portal de transparência de Itabela (se os termos permitirem) ou ficar só com o PNCP. Sem isso, a T16 também deve conferir o `robots.txt` de cada cidade antes de implementar.
