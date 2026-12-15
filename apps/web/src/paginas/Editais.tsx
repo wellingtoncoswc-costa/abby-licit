@@ -18,6 +18,9 @@ const ABAS = [
 ] as const;
 const MODALIDADES = [["", "Todas as modalidades"], ["6", "Pregão eletrônico"], ["4", "Concorrência eletrônica"], ["8", "Dispensa"], ["12", "Credenciamento"]];
 const TIPOS = [["", "Serviço ou equipamento"], ["servico", "Serviço"], ["equipamento", "Equipamento"], ["misto", "Serviço e equipamento"]];
+const REGIOES = [["", "Qualquer região"], ["NE", "Nordeste"], ["SE", "Sudeste"], ["S", "Sul"], ["CO", "Centro-Oeste"], ["N", "Norte"]];
+const RAIOS = [["", "Raio da empresa"], ["50", "até 50 km"], ["100", "até 100 km"], ["200", "até 200 km"], ["300", "até 300 km"], ["500", "até 500 km"], ["0", "Brasil todo"]];
+const UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ");
 const VISITA = "abby-ultima-visita";
 const selecao = "h-10 rounded-md border bg-card px-3 text-sm";
 
@@ -94,6 +97,9 @@ export default function Editais({ aba }: { aba: Filtros["aba"] }) {
     ordem: busca.get("ordem") ?? undefined,
     tipo: busca.get("tipo") ?? undefined,
     modalidade: busca.get("modalidade") ?? undefined,
+    uf: busca.get("uf") ?? undefined,
+    regiao: busca.get("regiao") ?? undefined,
+    raio: busca.get("raio") ?? undefined,
     dispensa: busca.get("dispensa") === "1",
     busca: busca.get("q") ?? undefined,
     pagina: Number(busca.get("pagina")) || 1,
@@ -134,6 +140,16 @@ export default function Editais({ aba }: { aba: Filtros["aba"] }) {
         </select>
         <select aria-label="Modalidade" className={selecao} value={f.modalidade ?? ""} onChange={(ev) => mudar("modalidade", ev.target.value || null)}>
           {MODALIDADES.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
+        </select>
+        <select aria-label="Estado" className={selecao} value={f.uf ?? ""} onChange={(ev) => mudar("uf", ev.target.value || null)}>
+          <option value="">Qualquer estado</option>
+          {UFS.map((u) => <option key={u} value={u}>{u}</option>)}
+        </select>
+        <select aria-label="Região" className={selecao} value={f.regiao ?? ""} onChange={(ev) => mudar("regiao", ev.target.value || null)}>
+          {REGIOES.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
+        </select>
+        <select aria-label="Raio" className={selecao} value={f.raio ?? ""} onChange={(ev) => mudar("raio", ev.target.value || null)}>
+          {RAIOS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
         </select>
         <select aria-label="Ordem" className={selecao} value={f.ordem ?? "nota"} onChange={(ev) => mudar("ordem", ev.target.value === "nota" ? null : ev.target.value)}>
           <option value="nota">Maior nota</option>

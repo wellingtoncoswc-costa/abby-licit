@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
-import type { Armazenamento } from "@abby-licit/core";
+import { REGIOES_UF, type Armazenamento } from "@abby-licit/core";
 import {
   arquivoDaEmpresa,
   decidirSugestao,
@@ -23,6 +23,8 @@ const consulta = z.object({
   ordem: z.enum(["nota", "prazo"]).default("nota"),
   tipo: z.string().min(1).optional(),
   uf: z.string().length(2).toUpperCase().optional(),
+  regiao: z.enum(Object.keys(REGIOES_UF) as [keyof typeof REGIOES_UF]).optional(),
+  raio: z.coerce.number().int().min(0).max(5000).optional(),
   modalidade: z.coerce.number().int().optional(),
   dispensa: booleano.optional(),
   fonte: z.enum(["pncp", "diario"]).optional(),

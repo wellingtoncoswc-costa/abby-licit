@@ -110,6 +110,9 @@ export interface Filtros {
   ordem?: string;
   tipo?: string;
   modalidade?: string;
+  uf?: string;
+  regiao?: string;
+  raio?: string;
   dispensa?: boolean;
   busca?: string;
   pagina?: number;
@@ -117,7 +120,7 @@ export interface Filtros {
 
 const consulta = (f: Filtros) => {
   const q = new URLSearchParams({ aba: f.aba, pagina: String(f.pagina ?? 1) });
-  for (const k of ["ordem", "tipo", "modalidade", "busca"] as const) if (f[k]) q.set(k, f[k]!);
+  for (const k of ["ordem", "tipo", "modalidade", "busca", "uf", "regiao", "raio"] as const) if (f[k]) q.set(k, f[k]!);
   if (f.dispensa) q.set("dispensa", "true");
   return q.toString();
 };

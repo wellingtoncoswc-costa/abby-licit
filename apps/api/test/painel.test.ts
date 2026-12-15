@@ -104,6 +104,20 @@ describe.skipIf(!process.env.DATABASE_URL_TESTE)("api do painel", () => {
     expect((await get("/editais?ordem=prazo")).statusCode).toBe(200);
   });
 
+  it("localização: padrão é o raio da empresa; uf, região e raio 0 abrem o resto", async () => {
+    const perto = await criar(30, 50, { unidadeOrgao: { ufSigla: "BA", municipioNome: "Porto Seguro", codigoIbge: "2925303" } });
+    const longe = await criar(31, 50, { unidadeOrgao: { ufSigla: "SP", municipioNome: "São Paulo", codigoIbge: "3550308" } });
+    const ids = async (q: string) => (await get(`/editais?${q}`)).json().itens.map((i: { id: number }) => i.id);
+    expect(await ids("tamanho=50")).toContain(perto);
+    expect(await ids("tamanho=50")).not.toContain(longe);
+    expect(await ids("tamanho=50&raio=0")).toContain(longe);
+    expect(await ids("tamanho=50&uf=SP")).toEqual([longe]);
+    expect(await ids("tamanho=50&regiao=SE")).toEqual([longe]);
+    expect(await ids("tamanho=50&regiao=NE")).toContain(perto);
+    expect(await ids("tamanho=50&raio=5")).not.toContain(perto);
+    expect((await get("/editais?regiao=XX")).statusCode).toBe(400);
+  });
+
   it("feedback: descartar tira dos ativos e põe nos descartados; serve vai para marcados; desfazer volta", async () => {
     const id = await criar(20, 99);
     const ids = async (aba: string) => (await get(`/editais?aba=${aba}`)).json().itens.map((i: { id: number }) => i.id);

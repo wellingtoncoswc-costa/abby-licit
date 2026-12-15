@@ -1,5 +1,5 @@
 import { and, desc, eq, sql, type SQL } from "drizzle-orm";
-import { distanciaKm } from "@abby-licit/core";
+import { distanciaKm, REGIOES_UF, type RegiaoBrasil } from "@abby-licit/core";
 import type { Db } from "../cliente.js";
 import { relevanciaDoTopo } from "./sugestoes.js";
 import { alerta, classificacao, configuracao, edital, editalArquivo, editalItem, feedback, ficha, fonteDiario, municipio, orgao, ranking, triagem } from "../schema/index.js";
@@ -10,6 +10,9 @@ export interface FiltrosEditais {
   ordem: "nota" | "prazo";
   tipo?: string;
   uf?: string;
+  regiao?: RegiaoBrasil;
+  /** Km da cidade base; 0 = sem limite. Sem valor e sem uf/regiao, vale o raio da empresa. */
+  raio?: number;
   modalidade?: number;
   dispensa?: boolean;
   fonte?: "pncp" | "diario";
@@ -56,6 +59,13 @@ function condicoes(empresaId: number, f: FiltrosEditais): SQL {
   else c.push(sql`(r.eliminado or fb.valor::text in ('descartado', 'nao_serve'))`);
   if (f.tipo) c.push(sql`c.tipo = ${f.tipo}`);
   if (f.uf) c.push(sql`e.uf = ${f.uf}`);
+  if (f.regiao) c.push(sql`e.uf in (${sql.join(REGIOES_UF[f.regiao].map((u) => sql`${u}`), sql`, `)})`);
+  // Sem escolha de lugar, o padrão é o raio da empresa; edital sem coordenada fica fora do raio.
+  const raio = f.raio ?? (f.uf || f.regiao ? 0 : null);
+  if (raio !== 0) {
+    const limite = raio === null ? sql`em.raio_km` : sql`${raio}`;
+    c.push(sql`(${limite} = 0 or 2 * 6371 * asin(sqrt(least(1, power(sin(radians(m.latitude - b.latitude) / 2), 2) + cos(radians(b.latitude)) * cos(radians(m.latitude)) * power(sin(radians(m.longitude - b.longitude) / 2), 2)))) <= ${limite})`);
+  }
   if (f.modalidade !== undefined) c.push(sql`e.modalidade = ${f.modalidade}`);
   if (f.dispensa) c.push(sql`e.modalidade = ${DISPENSA}`);
   if (f.fonte) c.push(sql`e.fonte::text = ${f.fonte}`);

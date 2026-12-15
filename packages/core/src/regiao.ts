@@ -55,3 +55,13 @@ export function editalNaRegiao(
     motivo: `a ${Math.round(d)} km da cidade base, ${naRegiao ? "dentro" : "fora"} do raio de ${empresa.raioKm} km`,
   };
 }
+
+/** Macrorregiões do IBGE e as UFs de cada uma. */
+export const REGIOES_UF = {
+  N: ["AC", "AM", "AP", "PA", "RO", "RR", "TO"],
+  NE: ["AL", "BA", "CE", "MA", "PB", "PE", "PI", "RN", "SE"],
+  CO: ["DF", "GO", "MS", "MT"],
+  SE: ["ES", "MG", "RJ", "SP"],
+  S: ["PR", "RS", "SC"],
+} as const;
+export type RegiaoBrasil = keyof typeof REGIOES_UF;
